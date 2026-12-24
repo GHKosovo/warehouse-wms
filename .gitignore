@@ -1,0 +1,33 @@
+# 运行期数据与产品图片 —— 绝不入库
+data/
+imgs/
+**/data/
+**/imgs/
+db.json
+**/db-*.json
+*.json.bak
+
+# 本地归档、离线备份与快捷方式
+*.zip
+*.lnk
+*.7z
+*.rar
+wms-archive/
+_preview_data/
+
+# 本地工作区数据（WorkBuddy 记忆、临时脚本、审计结果）
+# 注意：不要写 `_*.js`，源码里 wms/_smoke.js 与 wms-server/_apitest.js 是正式测试文件
+.workbuddy/
+/_*.js
+/_*.py
+*.log
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+npm-debug.log*

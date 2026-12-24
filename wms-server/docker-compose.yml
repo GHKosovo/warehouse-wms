@@ -1,0 +1,9 @@
+services:
+  wms:
+    container_name: leifeizhi-wms
+    build: .
+    ports:
+      - "8223:8223"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

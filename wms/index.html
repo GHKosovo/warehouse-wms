@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>立飞志仓库管理系统（WMS）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f2b3e'/%3E%3Cpath d='M32 10 L54 20 L32 30 L10 20 Z' fill='%234d82f3'/%3E%3Cpath d='M10 20 L32 30 V52 L10 42 Z' fill='%232f6fed'/%3E%3Cpath d='M54 20 L32 30 V52 L54 42 Z' fill='%231d4fb8'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#ffffff; --line:#e3e8ee; --txt:#2b3440; --sub:#7a8699;
+    --blue:#2f6fed; --blue-bg:#eaf1ff; --green:#1fa055; --green-bg:#e8f7ee;
+    --red:#e5484d; --red-bg:#fdebec; --orange:#e8871e; --orange-bg:#fdf3e3;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:var(--bg); color:var(--txt); font-size:14px;}
+  header{background:#1f2b3e; color:#fff; padding:0 22px; min-height:58px; display:flex; align-items:center; gap:16px;
+    position:sticky; top:0; z-index:30; border-bottom:1px solid #2b3a52; box-shadow:0 2px 10px rgba(10,18,30,.35);}
+  .logo{width:30px; height:30px; border-radius:8px; flex:none; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,#4a7dff,#8a5cf6); color:#fff; font-size:15px; font-weight:700; letter-spacing:0;
+    box-shadow:0 2px 6px rgba(74,125,255,.35);}
+  h1{font-size:17px; font-weight:600; letter-spacing:.5px; white-space:nowrap;}
+  header .sub{font-size:12px; color:#8fa0b8; padding-left:14px; border-left:1px solid #33415c; white-space:nowrap;}
+  .who{display:flex; align-items:center; gap:9px; font-size:13px; color:#c4d0e0; margin-left:auto;
+    background:rgba(255,255,255,.05); border:1px solid #33415c; border-radius:22px; padding:4px 6px 4px 5px;}
+  .who .avatar{width:28px; height:28px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,#4a7dff,#8a5cf6); color:#fff; font-size:13px; font-weight:600;}
+  .who .uname{white-space:nowrap;}
+  .who .role{background:#33415c; border-radius:10px; padding:2px 9px; font-size:11px; white-space:nowrap;}
+  .who button{background:transparent; border:1px solid #4a5872; color:#c4d0e0; border-radius:14px; padding:3px 12px; cursor:pointer; font-size:12px; transition:all .15s;}
+  .who button:hover{background:var(--red); border-color:var(--red); color:#fff;}
+  .menu-btn{width:36px; height:36px; flex:none; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.05); border:1px solid #33415c; color:#c4d0e0; border-radius:9px; cursor:pointer; font-size:16px; line-height:1; transition:all .15s;}
+  .menu-btn:hover{background:#33415c; color:#fff;}
+  /* ===== 左侧菜单 + 内容区 ===== */
+  .layout{display:flex; align-items:flex-start; min-height:calc(100vh - 54px);}
+  .sidebar{width:176px; flex:none; background:#22314a; padding:12px 8px; position:sticky; top:54px;
+    min-height:calc(100vh - 54px); transition:width .18s ease; overflow:hidden;}
+  .sidebar.collapsed{width:58px;}
+  nav{display:flex; flex-direction:column; gap:4px;}
+  nav button{display:flex; align-items:center; gap:10px; width:100%; background:transparent; color:#c4d0e0;
+    border:none; padding:10px 12px; border-radius:8px; cursor:pointer; font-size:14px; text-align:left; white-space:nowrap;}
+  nav button:hover{background:#33415c; color:#fff;}
+  nav button.active{background:var(--blue); color:#fff;}
+  nav button .ico{font-size:16px; flex:none; width:20px; text-align:center;}
+  .sidebar.collapsed nav button{justify-content:center; padding:10px 0;}
+  .sidebar.collapsed nav button .txt{display:none;}
+  .side-toggle{margin-top:10px; border-top:1px solid #33415c; padding-top:10px;}
+  .side-toggle button{color:#7d8da6; font-size:13px;}
+  nav button.toggle{margin-top:8px; border-top:1px solid #33415c; border-radius:0; color:#8494ad; font-size:13px; padding-top:12px;}
+  main{flex:1; min-width:0; padding:16px 20px;}
+  .card{margin-bottom:16px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px;}
+  .card h2{font-size:15px; margin-bottom:12px; display:flex; align-items:center; gap:8px;}
+  .card h2 .tag{font-size:11px; font-weight:400; color:var(--sub);}
+  table{border-collapse:collapse; width:100%;}
+  th,td{border:1px solid var(--line); padding:6px 8px; text-align:center; vertical-align:middle;}
+  th{background:#f0f3f7; font-weight:600; font-size:13px;}
+  .btn{display:inline-block; border:none; border-radius:6px; padding:7px 14px; cursor:pointer; font-size:13px; background:var(--blue); color:#fff;}
+  .btn:hover{opacity:.9;}
+  .btn.gray{background:#e6eaf0; color:var(--txt);}
+  .btn.green{background:var(--green);}
+  .btn.red{background:var(--red);}
+  .btn.orange{background:var(--orange);}
+  .btn.sm{padding:4px 10px; font-size:12px;}
+  /* 分页条（产品列表 / 今日动态共用）：右下角、放大字号 */
+  .pd-pager,.pager{display:flex; align-items:center; gap:6px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap;}
+  .orphan-warn{margin:0 0 12px; padding:10px 14px; border:1px solid #f0b429; background:#fff8e6; border-radius:8px; color:#8a5a00; font-size:13px; line-height:1.8;}
+  .orphan-warn .btn{margin-left:10px;}
+  .pd-pager .btn,.pager .btn{font-size:14px; padding:6px 14px;}
+  .pd-pager .pd-info,.pager .pd-info{font-size:14px; color:var(--sub); margin-right:8px;}
+  .pd-pager .pd-ellipsis,.pager .pd-ellipsis{color:var(--sub); padding:0 3px; font-size:14px;}
+  .pager .pager-per{font-size:14px; height:32px; border:1px solid var(--line); border-radius:8px; padding:0 8px; background:#fff; color:var(--txt);}
+  .pager .pager-per-label{font-size:14px; color:var(--sub); display:inline-flex; align-items:center; gap:6px; margin-right:10px;}
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+  input,select,textarea{border:1px solid #cfd7e2; border-radius:6px; padding:7px 10px; font-size:13px; font-family:inherit; background:#fff; color:var(--txt);}
+  input:focus,select:focus{outline:2px solid var(--blue-bg); border-color:var(--blue);}
+  label.f{display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--sub);}
+  .row{display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;}
+  .thumb{width:44px; height:44px; object-fit:cover; border-radius:6px; border:1px solid var(--line); background:#fafbfc;}
+  .thumb.lg{width:64px; height:64px;}
+  .empty-img{width:44px;height:44px;border-radius:6px;border:1px dashed #cfd7e2;display:inline-flex;align-items:center;justify-content:center;color:#b6c0cd;font-size:10px;background:#fafbfc;}
+  .qty-badge{background:var(--blue); color:#fff; border-radius:10px; padding:1px 8px; font-size:12px;}
+  .low{background:var(--orange);}
+  /* ===== 货架总览：大图铺满 ===== */
+  .shelf-pick{display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;}
+  .shelf-pick button{padding:8px 18px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:14px;}
+  .shelf-pick button.active{background:var(--blue); border-color:var(--blue); color:#fff;}
+  .shelf-table{width:100%;}
+  .shelf-table td.loc-cell{width:134px; min-width:96px; height:128px; padding:3px; cursor:pointer; transition:box-shadow .15s, background .15s; position:relative; overflow:hidden;}
+  .shelf-table td.loc-cell:hover{background:var(--blue-bg); box-shadow:inset 0 0 0 2px var(--blue);}
+  .shelf-table th:first-child, .shelf-table td.rowhead{width:104px; min-width:104px;}
+  .shelf-table td.rowhead{background:#f0f3f7; font-weight:600; font-size:14px;}
+  /* ===== 总览右侧指引面板 ===== */
+  .ov-wrap{display:flex; gap:16px; align-items:flex-start;}
+  .ov-table{flex:1; min-width:0;}
+  .ov-guide{width:300px; flex:none; background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px;}
+  .ov-guide h3{font-size:14px; margin-bottom:10px;}
+  .ov-guide img{width:100%; border-radius:8px; display:block; border:1px solid var(--line);}
+  .ov-guide p{font-size:13px; color:var(--sub); line-height:1.9; margin-top:10px;}
+  @media(max-width:1100px){ .ov-wrap{flex-direction:column;} .ov-guide{width:100%;} }
+  .cell-main{position:relative; width:100%; height:98px; border-radius:6px; overflow:hidden; background:#f6f8fb;}
+  .cell-main img{width:100%; height:100%; object-fit:contain; display:block;}
+  .cell-main.pt-infringe{background:#fdebec; border:3px solid #e5484d;}
+  .cell-main.pt-seasonal{background:#fdf3e3; border:3px solid #e8871e;}
+  .cell-main.pt-sanrio{background:#eaf1ff; border:3px solid #2f6fed;}
+  .pt-ribbon{position:absolute; top:0; left:0; z-index:2; font-size:12px; line-height:1; padding:3px 8px;
+    border-radius:6px 0 8px 0; color:#fff; background:#e5484d; box-shadow:0 1px 3px rgba(0,0,0,.2);}
+  .pt-ribbon.seasonal{background:#e8871e;} .pt-ribbon.sanrio{background:#2f6fed;}
+  .type-tag{display:inline-block;border-radius:9px;padding:0 8px;font-size:11px;white-space:nowrap;}
+  .pt-tag-infringe{background:var(--red-bg);color:var(--red);}
+  .pt-tag-seasonal{background:var(--orange-bg);color:var(--orange);}
+  .pt-tag-sanrio{background:var(--blue-bg);color:var(--blue);}
+  .pt-tag-normal{background:#f0f3f7;color:var(--sub);}
+  .ov-legend{margin-left:auto;display:flex;gap:14px;align-items:center;font-size:14px;color:var(--sub);font-weight:400;white-space:nowrap;}
+  .ov-legend .dot{display:inline-block;width:15px;height:15px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:1px solid #d5dbe4;}
+  .copy-ico{display:inline-block; margin-left:5px; cursor:pointer; opacity:0; transition:opacity .12s;
+    color:var(--blue); font-size:13px; vertical-align:-1px; user-select:none;}
+  .copy-ico::before{content:'⧉';}
+  tr:hover .copy-ico, .stock-line:hover .copy-ico, .copy-ico.on{opacity:1;}
+  .copy-ico:hover{transform:scale(1.2);}
+  .skc-chip{display:inline-block; background:#f0f3f7; border-radius:9px; padding:1px 9px; font-size:12px; color:var(--sub); cursor:pointer; white-space:nowrap;}
+  .skc-chip:hover{background:var(--blue-bg); color:var(--blue);}
+  /* 弹窗标题右侧的 SKC 编号：透明底、无边框，仅靠字号与字重突出 */
+  .skc-chip.top{font-size:15px; padding:0 1px; font-weight:700; letter-spacing:.4px; color:#16202e;
+    background:transparent; border:none; border-radius:0;}
+  .skc-chip.top:hover{background:transparent; color:var(--blue); text-decoration:underline;}
+  .skc-chip.top .copy-ico{opacity:.5; font-size:14px;}
+  .cell-main .noimg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f2f5f9;color:#c4ccd8;font-size:12px;}
+  .qty-corner{position:absolute; top:3px; right:3px; background:var(--blue); color:#fff; border-radius:10px; padding:0 8px; font-size:13px; font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.25);}
+  .qty-corner.low{background:var(--orange);}
+  .cell-extras{display:flex; gap:3px; margin-top:2px; height:22px; align-items:center; overflow:hidden;}
+  .cell-extras .mini{position:relative; width:22px; height:22px; border-radius:4px; overflow:hidden; flex:none;}
+  .cell-extras .mini img{width:100%;height:100%;object-fit:contain;background:#f6f8fb;}
+  .cell-extras .n{font-size:11px; color:var(--sub); font-weight:600;}
+  /* ===== 拖拽上传 ===== */
+  .dropzone{border:2px dashed #b9c6d8; border-radius:10px; padding:14px; text-align:center; color:var(--sub); font-size:13px; cursor:pointer; transition:all .15s; background:#fafbfd;}
+  .dropzone:hover,.dropzone.drag{border-color:var(--blue); background:var(--blue-bg); color:var(--blue);}
+  .img-strip{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+  .img-strip .shot{position:relative;}
+  .img-strip .shot img{width:72px; height:72px; object-fit:cover; border-radius:8px; border:1px solid var(--line);}
+  .img-strip .shot .rm{position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; background:var(--red); color:#fff; border:none; cursor:pointer; font-size:12px; line-height:1;}
+  .img-strip .shot.main::after{content:'主图'; position:absolute; left:0; bottom:0; background:rgba(47,111,237,.85); color:#fff; font-size:10px; padding:1px 5px; border-radius:0 6px 0 0;}
+  /* ===== 图片灯箱（预览原图 / 多图切换） ===== */
+  .zoomable{cursor:zoom-in;}
+  .lb-mask{position:fixed; inset:0; background:rgba(13,19,30,.88); z-index:200; display:flex; align-items:center; justify-content:center;}
+  .lb-inner{display:flex; flex-direction:column; align-items:center; gap:14px; max-width:96vw;}
+  .lb-inner img{max-width:92vw; max-height:78vh; border-radius:8px; box-shadow:0 12px 48px rgba(0,0,0,.5); background:#fff; object-fit:contain;}
+  .lb-bar{display:flex; align-items:center; gap:14px; color:#dbe4f0; font-size:13px;}
+  .lb-bar button{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); color:#fff; border-radius:8px; padding:7px 16px; cursor:pointer; font-size:14px;}
+  .lb-bar button:hover{background:rgba(255,255,255,.25);}
+  .lb-arrow{position:fixed; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.3); color:#fff; font-size:20px; cursor:pointer; z-index:201; line-height:1;}
+  .lb-arrow:hover{background:rgba(255,255,255,.28);}
+  .lb-arrow.prev{left:18px;} .lb-arrow.next{right:18px;}
+  /* ===== 登录 ===== */
+  .auth-wrap{max-width:400px; margin:48px auto;}
+  .auth-wrap .card{padding:24px;}
+  .auth-tabs{display:flex; gap:8px; margin-bottom:16px;}
+  .auth-tabs button{flex:1; padding:9px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:14px;}
+  .auth-tabs button.active{background:var(--blue); border-color:var(--blue); color:#fff;}
+  .auth-wrap label.f{margin-bottom:10px;}
+  .auth-wrap label.f input{width:100%;}
+  /* ===== 弹窗 ===== */
+  .mask{position:fixed; inset:0; background:rgba(15,25,40,.45); display:none; align-items:flex-start; justify-content:center; z-index:50; padding:40px 12px; overflow:auto;}
+  .mask.show{display:flex;}
+  .modal{background:#fff; border-radius:12px; padding:20px; width:520px; max-width:100%;}
+  .modal h3{font-size:17px; margin-bottom:14px;}
+  .modal .ops{display:flex; gap:10px; justify-content:flex-end; margin-top:16px;}
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .form-grid .full{grid-column:1/-1;}
+  .stock-line{display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border:1px solid var(--line); border-radius:8px; margin-bottom:6px; gap:8px; flex-wrap:wrap;}
+  .stock-line b{font-size:15px;}
+  .stock-line.sel{border-color:var(--blue); background:var(--blue-bg);}
+  /* 取货 / 移库 / 入库 操作弹窗 */
+  .mop-card{display:flex; align-items:center; gap:12px; padding:10px 12px; background:#f6f8fb; border:1px solid var(--line); border-radius:10px;}
+  .mop-card img.thumb{width:56px; height:56px; object-fit:cover; border-radius:8px;}
+  .mop-info{flex:1; min-width:0; font-size:14px;}
+  .mop-info .mop-loc{font-size:12px; color:var(--sub); margin-top:4px;}
+  .mop-info .mop-loc b{color:var(--txt);}
+  .mop-quick{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:10px; font-size:12px; color:var(--sub);}
+  .mop-quick .btn{padding:4px 10px; font-size:12px;}
+  .mop-src{font-size:12px; color:var(--sub); margin-top:4px;}
+  .picker-list{max-height:260px; overflow:auto; border:1px solid var(--line); border-radius:8px; margin-top:6px;}
+  .picker-item{display:flex; align-items:center; gap:10px; padding:6px 10px; cursor:pointer; border-bottom:1px solid #f0f3f7;}
+  .picker-item:hover{background:var(--blue-bg);}
+  .picker-item .code{font-weight:600;}
+  .picker-item .meta{font-size:12px; color:var(--sub);}
+  .rec-type{border-radius:10px; padding:1px 8px; font-size:12px;}
+  .t-in{background:var(--green-bg); color:var(--green);}
+  .t-out{background:var(--red-bg); color:var(--red);}
+  .t-move{background:var(--orange-bg); color:var(--orange);}
+  .stat{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:4px;}
+  .stat .box{flex:1; min-width:140px; background:#f7f9fb; border:1px solid var(--line); border-radius:10px; padding:12px 16px;}
+  .stat .box b{font-size:22px; display:block;}
+  .stat .box span{font-size:12px; color:var(--sub);}
+  .toast{position:fixed; top:18px; left:50%; transform:translateX(-50%); background:#2b3440; color:#fff; padding:10px 20px; border-radius:8px; z-index:99; display:none; font-size:13px;}
+  .hint{font-size:12px; color:var(--sub); line-height:1.7;}
+  .searchbar{display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;}
+  .pill{display:inline-flex; align-items:center; gap:6px; background:#f0f3f7; border:1px solid var(--line); border-radius:16px; padding:3px 10px; font-size:12px;}
+  .pill button{border:none; background:none; cursor:pointer; color:var(--red); font-size:13px; line-height:1;}
+  .perm-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:4px 10px; text-align:left; font-size:12px;}
+  .user-row{border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:8px;}
+  .user-row .top{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .role-badge{border-radius:10px; padding:1px 8px; font-size:11px;}
+  .r-admin{background:var(--blue-bg); color:var(--blue);}
+  .r-staff{background:#f0f3f7; color:var(--sub);}
+  @media(max-width:760px){
+    .form-grid{grid-template-columns:1fr;}
+    main{padding:10px;}
+    .sidebar{position:fixed; left:0; top:0; height:100vh; padding-top:74px; z-index:25; box-shadow:2px 0 14px rgba(0,0,0,.25);}
+    .sidebar.collapsed{width:0; padding-left:0; padding-right:0;}
+    header .sub{display:none;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" id="menuBtn" onclick="toggleSidebar()" title="展开 / 隐藏菜单">☰</button>
+  <div class="logo">仓</div>
+  <h1>立飞志仓库管理系统</h1>
+  <span class="sub">货架 · 库存 · 出入库记录</span>
+  <div class="who" id="who"></div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><nav id="nav"></nav></aside>
+  <main id="main"></main>
+</div>
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据层 ================= */
+const DB_KEY = 'neon-wms-v1';
+const AUTH_KEY = 'neon-wms-auth';
+const CN = ['零','一','二','三','四','五','六','七','八','九','十'];
+/* 支持 1-99 的中文数字（层/排编号可能到几十） */
+function cnNum(n){
+  n = parseInt(n);
+  if(isNaN(n)) return '';
+  if(n <= 10) return CN[n] || String(n);
+  if(n < 20)  return '十' + (n>10 ? CN[n-10] : '');
+  if(n % 10 === 0) return CN[Math.floor(n/10)] + '十';
+  const t = Math.floor(n/10), o = n % 10;
+  return (t>1? CN[t]:'') + '十' + (o? CN[o]:'');
+}
+const cn = n => cnNum(n) || String(n);
+const SIDES = ['外','内'];
+/* 产品类型：货架总览按类型给格子着色（侵权=红 季节性=黄 三丽鸥=蓝 一般=白） */
+const PTYPES = [
+  {id:'',         name:'一般产品',   cls:'pt-tag-normal',   cell:'',            bg:'#ffffff', lg:'#ffffff'},
+  {id:'infringe', name:'侵权产品',   cls:'pt-tag-infringe', cell:'pt-infringe', bg:'#fdebec', lg:'#e5484d'},
+  {id:'seasonal', name:'季节性产品', cls:'pt-tag-seasonal', cell:'pt-seasonal', bg:'#fdf3e3', lg:'#e8871e'},
+  {id:'sanrio',   name:'三丽鸥产品', cls:'pt-tag-sanrio',   cell:'pt-sanrio',   bg:'#eaf1ff', lg:'#2f6fed'},
+];
+const ptypeOf = p => PTYPES.find(t=>t.id===(p&&p.type||'')) || PTYPES[0];
+const PERMS = [
+  {id:'take',     name:'取货'},
+  {id:'put',      name:'入库'},
+  {id:'move',     name:'移库'},
+  {id:'products', name:'产品管理'},
+  {id:'records',  name:'查看记录'},
+  {id:'settings', name:'设置与备份'},
+];
+const DEFAULT_STAFF_PERMS = ['take','put','records'];
+const SESSION_DAYS = 30;   // 登录保持 30 天
+
+let db = load();
+/* 提前声明（load 阶段就要用，函数声明会提升） */
+function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function defaultShelves(){
+  // 默认 5 个货架，管理员可在「设置」里增减和调整层数/排数
+  return [1,2,3,4,5].map(n=>({id:newId(), name:'货架'+CN[n], layers:5, rows:8}));
+}
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(DB_KEY));
+    if(d && d.products){
+      if(!d.users) d.users=[];
+      if(!Number.isSafeInteger(d.rev) || d.rev<0) d.rev = 0;   // 兼容旧数据
+      // 兼容 v1 旧数据：单图 img → 多图 imgs
+      d.products.forEach(p=>{ if(p.img && !p.imgs?.length) p.imgs=[p.img]; });
+      // 兼容旧版指引单图：guideImg → guideImgs
+      if(d.config?.guideImg && !d.config.guideImgs?.length){
+        d.config.guideImgs = [d.config.guideImg];
+        delete d.config.guideImg;
+      }
+      ensureConfig(d);
+      return d;
+    }
+  }catch(e){}
+  const fresh = { products:[], inventory:[], records:[], users:[], seq:1, rev:0 };
+  ensureConfig(fresh);
+  return fresh;
+}
+/* 货架配置兜底与清洗 */
+function ensureConfig(d){
+  if(!d.config || !Array.isArray(d.config.shelves) || !d.config.shelves.length){
+    d.config = { shelves: defaultShelves() };
+  }
+  d.config.shelves.forEach(s=>{
+    if(!s.id) s.id = newId();
+    if(!s.name) s.name = '货架';
+    s.layers = clampInt(s.layers, 1, 12, 5);
+    s.rows   = clampInt(s.rows,   1, 40, 8);
+  });
+  // 清理超出结构范围的空库存行
+  d.inventory = (d.inventory||[]).filter(i=>{
+    const sh = d.config.shelves[i.loc.shelf-1];
+    if(!sh) return i.qty>0;
+    if(i.loc.layer>sh.layers || i.loc.row>sh.rows) return i.qty>0;
+    return true;
+  });
+  /* 超级管理员（owner）：最早注册的管理员，独占备份/导入/清空/转让 */
+  if(!d.config.ownerId || !(d.users||[]).some(u=>u.id===d.config.ownerId)){
+    const byTime = (a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||''));
+    const admins = (d.users||[]).filter(u=>u.role==='admin').sort(byTime);
+    const owner = admins[0] || (d.users||[]).slice().sort(byTime)[0];
+    d.config.ownerId = owner ? owner.id : '';
+  }
+}
+function clampInt(v,min,max,def){
+  v = parseInt(v);
+  if(isNaN(v)) return def;
+  return Math.max(min, Math.min(max, v));
+}
+const shelfCount = () => db.config.shelves.length;
+const shelfCfg = i => db.config.shelves[i-1];
+const shelfOptions = () => db.config.shelves.map((s,i)=>
+  `<option value="${i+1}">${esc(s.name)}</option>`).join('');
+/* 单机版写入 localStorage：配额满 / 隐私模式会抛异常，必须返回 false 而不是让页面假装成功 */
+function save(){
+  const baseRev = Number.isSafeInteger(db.rev) ? db.rev : 0;
+  try{
+    /* 多标签页乐观锁：写盘前比对磁盘 rev，旧标签页不得整份覆盖新数据 */
+    const cur = JSON.parse(localStorage.getItem(DB_KEY) || 'null');
+    const diskRev = cur && Number.isSafeInteger(cur.rev) ? cur.rev : 0;
+    if(diskRev !== baseRev) return 'conflict';
+    db.rev = baseRev + 1;
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    return true;
+  }catch(e){ db.rev = baseRev; return false; }
+}
+/* 保存失败时从 localStorage 读回上一次成功写入的数据（setItem 是原子的，写失败不会留半份） */
+async function rollbackState(){
+  try{ db = load(); ensureConfig(db); return true; }catch(e){ return false; }
+}
+/* 统一提交：只有真正写入成功才返回 true；失败自动回滚 + 醒目报错，不重绘、不关弹窗 */
+async function commit(){
+  let okSave;
+  try{ okSave = await save(); }catch(e){ okSave = false; }
+  if(okSave === 'conflict'){
+    /* 另一个标签页已写入：本次整份覆盖被拦下，读回磁盘最新数据，弹窗与输入保留 */
+    if(!(await rollbackState())){
+      toast('保存失败：无法恢复数据，页面将刷新，请重做一次', false);
+      try{ setTimeout(()=>{ try{ location.reload(); }catch(e){} }, 1200); }catch(e){}
+      return false;
+    }
+    toast('另一个标签页已修改数据：本次操作未生效，已刷新到最新数据，请确认数量后重做一次', false);
+    return false;
+  }
+  if(okSave === false){
+    if(!(await rollbackState())){
+      toast('保存失败：无法恢复数据，页面将刷新，请重做一次', false);
+      try{ setTimeout(()=>{ try{ location.reload(); }catch(e){} }, 1200); }catch(e){}
+      return false;
+    }
+    toast('保存失败：浏览器存储不可用或已满，本次修改未生效，请重试', false);
+    return false;
+  }
+  return true;
+}
+/* 非高频操作用这个包装：保存成功才执行原来的 render / toast / closeModal */
+function commitThen(fn){
+  commit().then(ok=>{ if(ok) fn(); }).catch(()=>toast('保存失败：本次修改未生效', false));
+}
+/* 提交期间禁用弹窗按钮，防止网络慢时连点重复提交 */
+function setOpsBusy(on){
+  try{ document.querySelectorAll('#modal button').forEach(b=>{ b.disabled = on; }); }catch(e){}
+}
+
+const uid = () => newId();
+const now = () => new Date().toISOString();
+const fmtTime = iso => { const d=new Date(iso); const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+/* 按浏览器本地日期（北京时间）取 YYYY-MM-DD，供记录日期筛选使用；不再拿 UTC ISO 串直接比本地日期 */
+const localDay = iso => { const d=new Date(iso); const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
+
+/* 简易口令摘要（局域网工具级） */
+function passHash(s){
+  s = 'neon-wms·' + s + '·salt';
+  let h1 = 5381, h2 = 52711;
+  for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h1=(h1*33 ^ c)>>>0; h2=(h2*31 ^ c)>>>0; }
+  return h1.toString(36)+'-'+h2.toString(36);
+}
+
+/* ================= 登录态（类似 Cookie 的持久登录） ================= */
+let session = null;
+(function restoreSession(){
+  try{
+    const a = JSON.parse(localStorage.getItem(AUTH_KEY));
+    if(a && a.exp > Date.now()){ const u = db.users.find(u=>u.id===a.uid); if(u) session = u; }
+  }catch(e){}
+})();
+function loginPersist(user){
+  session = user;
+  localStorage.setItem(AUTH_KEY, JSON.stringify({uid:user.id, exp: Date.now() + SESSION_DAYS*864e5}));
+}
+function logout(){ session=null; localStorage.removeItem(AUTH_KEY); curTab='overview'; render(); }
+const isAdmin = () => session && session.role==='admin';
+const hasPerm = p => isAdmin() || (session && session.perms.includes(p));
+/* 超级管理员（owner）：最早的注册管理员，独占「备份恢复 / 清空数据 / 转让」权限 */
+const ownerId = () => (db.config && db.config.ownerId) || '';
+const isSuper = () => !!(session && (session.super===true || (ownerId() && ownerId()===session.id)));
+const ownerUser = () => (db.users||[]).find(u=>u.super===true) || (db.users||[]).find(u=>u.id===ownerId());
+const ownerName = () => { const o = ownerUser(); return o ? o.name : '未设置'; };
+const isOwnerRow = u => !!(u && ownerId() && u.id===ownerId());
+
+const locKey = l => `${l.shelf}-${l.layer}-${l.side}-${l.row}`;
+const locLabel = l => { const c = shelfCfg(l.shelf);
+  return `${c? c.name : '货架'+cn(l.shelf)}-${cn(l.layer)}层${l.side}·第${cn(l.row)}排`; };
+/* 按货架配置生成「层（含内/外）」合并下拉项，value 形如 `2-内` */
+function layerSideOptsHTML(shelfIdx, sel){
+  const c = shelfCfg(shelfIdx) || db.config.shelves[0];
+  let h = '';
+  for(let l=c.layers; l>=1; l--) for(const sd of SIDES)
+    h += `<option value="${l}-${sd}" ${sel===(l+'-'+sd)?'selected':''}>${cn(l)}层${sd}</option>`;
+  return h;
+}
+function rowOptsHTML(shelfIdx, sel){
+  const c = shelfCfg(shelfIdx) || db.config.shelves[0];
+  let h = '';
+  for(let r=1; r<=c.rows; r++) h += `<option value="${r}" ${sel===r?'selected':''}>第${cn(r)}排</option>`;
+  return h;
+}
+const prod = id => db.products.find(p=>p.id===id);
+const invAt = (pid,l) => db.inventory.find(i=>i.productId===pid && locKey(i.loc)===locKey(l));
+function totalStock(pid){ return db.inventory.filter(i=>i.productId===pid).reduce((s,i)=>s+i.qty,0); }
+function productLocations(pid){ return db.inventory.filter(i=>i.productId===pid && i.qty>0); }
+
+/* 复制文本到剪贴板（http 环境下 clipboard API 不可用，回退 execCommand） */
+function copyText(t){
+  const done = ()=>toast('✓ 复制成功');
+  const fallback = ()=>{
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，请手动复制', false); }
+    document.body.removeChild(ta);
+  };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(t).then(done).catch(fallback);
+  }else fallback();
+}
+
+function toast(msg, ok=true){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display='block';
+  t.style.background = ok ? '#1fa055' : '#e5484d';
+  clearTimeout(t._h); t._h = setTimeout(()=>t.style.display='none', 2200);
+}
+
+/* 图片压缩（支持多张） */
+function readImage(file, cb, max=260){
+  const r = new FileReader();
+  r.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, max/Math.max(img.width,img.height));
+      const c = document.createElement('canvas');
+      c.width = img.width*scale; c.height = img.height*scale;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      cb(c.toDataURL('image/jpeg',0.75));
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+function readImages(files, cb){
+  const arr = [...files].filter(f=>f.type.startsWith('image/')).slice(0,8);
+  const out = []; let done = 0;
+  if(!arr.length) return cb(out);
+  arr.forEach(f => readImage(f, d => { out.push(d); if(++done===arr.length) cb(out); }));
+}
+
+/* ================= 框架 ================= */
+const TABS = [
+  {id:'overview', name:'货架总览',   icon:'📦', perm:null},
+  {id:'ops',      name:'出入库操作', icon:'🔁', perm:null},
+  {id:'products', name:'产品管理',   icon:'🏷️', perm:null},
+  {id:'records',  name:'操作记录',   icon:'📋', perm:'records'},
+  {id:'settings', name:'设置 / 数据', icon:'⚙️', perm:'settings'},
+];
+let curTab = 'overview';
+let curShelf = 1;
+let sidebarCollapsed = localStorage.getItem('neon-wms-sidebar')==='1';
+function toggleSidebar(){
+  sidebarCollapsed = !sidebarCollapsed;
+  localStorage.setItem('neon-wms-sidebar', sidebarCollapsed?'1':'0');
+  const sb = document.getElementById('sidebar');
+  if(sb) sb.classList.toggle('collapsed', sidebarCollapsed);
+  const ico = document.getElementById('sideToggleIco');
+  if(ico) ico.textContent = sidebarCollapsed ? '»' : '«';
+  const ttl = document.getElementById('sideToggle');
+  if(ttl) ttl.title = sidebarCollapsed ? '展开菜单' : '收起菜单';
+}
+
+function render(){
+  document.getElementById('who').innerHTML = !session ? '' :
+    `<span class="avatar">${esc((session.name||'?').slice(0,1))}</span>
+     <span class="uname">${esc(session.name)}</span>
+     <span class="role">${isAdmin()?'管理员':'员工'}</span>
+     <button onclick="logout()">退出</button>`;
+  const sb = document.getElementById('sidebar');
+  const mbtn = document.getElementById('menuBtn');
+  if(sb){ sb.classList.toggle('collapsed', sidebarCollapsed); }
+  if(mbtn){ mbtn.style.display = session ? '' : 'none'; }
+  if(!session){
+    if(sb) sb.style.display = 'none';
+    document.getElementById('main').innerHTML = viewAuth();
+    return;
+  }
+  if(sb) sb.style.display = '';
+  document.getElementById('nav').innerHTML =
+    TABS.filter(t=>!t.perm||hasPerm(t.perm)).map(t=>
+      `<button class="${t.id===curTab?'active':''}" title="${t.name}" onclick="switchTab('${t.id}')">
+        <span class="ico">${t.icon}</span><span class="txt">${t.name}</span></button>`).join('')
+    + `<button class="toggle" id="sideToggle" title="${sidebarCollapsed?'展开菜单':'收起菜单'}" onclick="toggleSidebar()">
+        <span class="ico" id="sideToggleIco">${sidebarCollapsed?'»':'«'}</span><span class="txt">收起菜单</span></button>`;
+  const m = document.getElementById('main');
+  if(curTab==='overview') m.innerHTML = viewOverview();
+  if(curTab==='ops')      m.innerHTML = viewOps();
+  if(curTab==='products') m.innerHTML = viewProducts();
+  if(curTab==='records')  m.innerHTML = hasPerm('records') ? viewRecords() : denyView();
+  if(curTab==='settings') m.innerHTML = hasPerm('settings') ? viewSettings() : denyView();
+}
+function denyView(){ return '<div class="card"><h2>没有权限</h2><p class="hint">请联系管理员为你开通该权限。</p></div>'; }
+function switchTab(id){ const t=TABS.find(t=>t.id===id); if(t.perm&&!hasPerm(t.perm)) return toast('没有权限',false); curTab=id; closeModal(); render(); }
+const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================= 登录 / 注册 ================= */
+let authMode = 'login';
+function viewAuth(){
+  return `<div class="auth-wrap"><div class="card">
+    <h2 style="justify-content:center">${authMode==='login'?'登录仓库系统':'注册新员工账号'}</h2>
+    <div class="auth-tabs">
+      <button class="${authMode==='login'?'active':''}" onclick="authMode='login';render()">登录</button>
+      <button class="${authMode==='reg'?'active':''}" onclick="authMode='reg';render()">注册</button>
+    </div>
+    <label class="f">姓名 / 账号<input id="au-name" placeholder="员工姓名"></label>
+    <label class="f">密码<input id="au-pass" type="password" placeholder="密码"></label>
+    ${authMode==='reg'?`<label class="f">确认密码<input id="au-pass2" type="password" placeholder="再输入一次密码"></label>`:''}
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn" style="flex:1" onclick="doAuth()">${authMode==='login'?'登 录':'注 册'}</button>
+    </div>
+    <p class="hint" style="margin-top:12px">· 首个注册的账号自动成为<b>超级管理员</b>（可备份恢复 / 清空数据），其余管理员仅管货架与账号<br>
+    · 登录后 ${SESSION_DAYS} 天内免输入，自动保持登录状态</p>
+  </div></div>`;
+}
+function doAuth(){
+  const name = document.getElementById('au-name').value.trim();
+  const pass = document.getElementById('au-pass').value;
+  if(!name || !pass) return toast('请填写姓名和密码', false);
+  if(authMode==='login'){
+    const u = db.users.find(u=>u.name===name);
+    if(!u || u.pass!==passHash(pass)) return toast('账号或密码错误', false);
+    loginPersist(u); toast(`欢迎回来，${u.name}`);
+  }else{
+    const pass2 = document.getElementById('au-pass2').value;
+    if(pass !== pass2) return toast('两次密码不一致', false);
+    if(db.users.some(u=>u.name===name)) return toast('该姓名已注册', false);
+    const first = db.users.length===0;
+    const u = {id:uid(), name, pass:passHash(pass), role:first?'admin':'staff',
+      perms: first? PERMS.map(p=>p.id) : DEFAULT_STAFF_PERMS.slice(), createdAt:now()};
+    db.users.push(u);
+    if(first) db.config.ownerId = u.id;   // 首个注册账号 = 超级管理员
+    const _authSaveRes = save();
+    if(_authSaveRes!==true) return toast(_authSaveRes==='conflict'
+      ? '数据已在其他标签页变更，请刷新后重试'
+      : '保存失败：浏览器存储不可用，请检查浏览器设置', false);
+    loginPersist(u);
+    toast(first ? '注册成功，你是超级管理员' : `欢迎，${u.name}`);
+  }
+  authMode='login'; render();
+}
+
+/* 越界库位：shelf 编号超出货架结构范围、且仍有库存的行。
+   这些货在货架总览里永远画不出来；只提示、不自动补建货架（那会把错误编号固化）。 */
+function orphanInv(){ return (db.inventory||[]).filter(i => i.qty>0 && !shelfCfg(i.loc.shelf)); }
+function orphanBanner(){
+  const bad = orphanInv();
+  if(!bad.length) return '';
+  const shelves = [...new Set(bad.map(i=>i.loc.shelf))].sort((a,b)=>a-b);
+  const qty = bad.reduce((s,i)=>s+i.qty,0);
+  return `<div class="orphan-warn">⚠️ 检测到 <b>${bad.length}</b> 个库位（货架编号 ${shelves.join('、')}，共 <b>${qty}</b> 件货）超出当前 ${shelfCount()} 个货架的范围，<b>这些货不会显示在货架总览中</b>，但数据和操作记录都还在。
+    ${isAdmin()?`<button class="btn sm" onclick="fixOrphanLocs()">归位到最后一个货架「${esc(shelfCfg(shelfCount()).name)}」</button>`:'请联系管理员修正库位。'}</div>`;
+}
+async function fixOrphanLocs(){
+  if(!isAdmin()) return toast('只有管理员可以修正库位', false);
+  const bad = orphanInv();
+  if(!bad.length) return toast('没有需要修正的库位');
+  const target = shelfCount(), qty = bad.reduce((s,i)=>s+i.qty,0);
+  if(!confirm(`将 ${bad.length} 个越界库位（共 ${qty} 件货）归位到第 ${target} 个货架「${shelfCfg(target).name}」，层 / 内外 / 排保持不变。\n\n这一步会修改库存数据，建议先在「设置 / 数据」导出备份。确定继续？`)) return;
+  bad.forEach(i=>{ i.loc = {...i.loc, shelf:target}; });
+  const merged = new Map();
+  bad.forEach(i=>{
+    const k = locKey(i.loc)+'|'+i.productId;
+    if(merged.has(k)){ merged.get(k).qty += i.qty; i.qty = 0; }
+    else merged.set(k, i);
+  });
+  db.inventory = db.inventory.filter(i => !(bad.includes(i) && i.qty===0));
+  if(!(await commit())) return;   // 失败：commit 已回滚本地数据并醒目报错
+  render();
+  toast(`已归位 ${bad.length} 个库位、${qty} 件货到「${shelfCfg(target).name}」`);
+}
+/* 导入备份前的库位编号预检。
+   历史场景：删掉中间的空货架后，备份里旧编号没跟着前移（如 shelf=12 但只剩 11 个架），
+   直接导入会让这些货在货架总览里永远看不见。 */
+function importedOrphans(d){
+  const shelves = (d.config && d.config.shelves) || [];
+  if(!shelves.length || !Array.isArray(d.inventory)) return [];
+  return d.inventory.filter(i => i.qty>0 && !(i.loc && shelves[i.loc.shelf-1]));
+}
+function fixImportedOrphans(d){
+  const bad = importedOrphans(d);
+  if(!bad.length) return 0;
+  const target = d.config.shelves.length;
+  bad.forEach(i=>{ i.loc = {...i.loc, shelf:target}; });
+  const merged = new Map();
+  bad.forEach(i=>{
+    const k = locKey(i.loc)+'|'+i.productId;
+    if(merged.has(k)){ merged.get(k).qty += i.qty; i.qty = 0; }
+    else merged.set(k, i);
+  });
+  d.inventory = d.inventory.filter(i => !(bad.includes(i) && i.qty===0));
+  return bad.length;
+}
+function checkImportOrphans(d){
+  const bad = importedOrphans(d);
+  if(!bad.length) return '';
+  const shelves = [...new Set(bad.map(i=>i.loc.shelf))].sort((a,b)=>a-b);
+  const qty = bad.reduce((s,i)=>s+i.qty,0);
+  const msg = `这份备份里有 ${bad.length} 个库位（货架编号 ${shelves.join('、')}，共 ${qty} 件货）超出备份中的 ${d.config.shelves.length} 个货架范围。\n\n多半是删除空货架后旧编号没有跟着前移；直接导入会让这些货在货架总览里看不见。\n\n点「确定」= 导入时自动归位到最后一个货架（推荐）；点「取消」= 仍按原样导入，之后到货架总览手动归位。`;
+  if(confirm('⚠️ 库位编号检查\n\n' + msg)){
+    const n = fixImportedOrphans(d);
+    return `（已自动归位 ${n} 个越界库位 / ${qty} 件货）`;
+  }
+  return `（注意：${bad.length} 个越界库位未处理，请到货架总览手动归位）`;
+}
+/* ================= 货架总览 ================= */
+function viewOverview(){
+  if(!shelfCount()) return `<div class="card"><h2>货架总览</h2>
+    <p class="hint">还没有配置货架，请管理员到「设置 / 数据 → 货架结构管理」添加货架。</p></div>`;
+  if(curShelf > shelfCount() || curShelf < 1) curShelf = 1;
+  const cfg = shelfCfg(curShelf);
+  let html = `
+  <div class="card">
+    <h2>货架总览 <span class="tag">点击格子可入库 / 取货 / 移库</span>
+      <span class="ov-legend">类型色标：${PTYPES.map(t=>`<span><span class="dot" style="background:${t.lg}"></span>${t.name}</span>`).join('')}</span></h2>
+    ${orphanBanner()}
+    <div class="shelf-pick">${db.config.shelves.map((s,i)=>
+      `<button class="${i+1===curShelf?'active':''}" onclick="curShelf=${i+1};render()">${esc(s.name)}</button>`).join('')}
+    </div>
+    <p class="hint" style="margin-bottom:8px">当前：<b>${esc(cfg.name)}</b> · 共 ${cn(cfg.layers)} 层 × 每层 ${cfg.rows} 排（内有/外两面）
+    ${isAdmin()?'· <span style="color:var(--blue);cursor:pointer" onclick="switchTab(\'settings\')">调整货架结构</span>':''}</p>
+    <div class="ov-wrap"><div class="ov-table" style="overflow:auto"><table class="shelf-table"><tr>
+      <th>层 / 排</th>${Array.from({length:cfg.rows},(_,k)=>k+1).map(r=>`<th>第${cn(r)}排</th>`).join('')}</tr>`;
+  for(let layer=cfg.layers; layer>=1; layer--){
+    for(const side of SIDES){
+      html += `<tr><td class="rowhead">${cn(layer)}层·${side}${layer===1?'（地面）':''}${layer===cfg.layers?'（架顶）':''}</td>`;
+      for(let row=1; row<=cfg.rows; row++){
+        const loc = {shelf:curShelf, layer, side, row};
+        const items = db.inventory.filter(i=>locKey(i.loc)===locKey(loc) && i.qty>0);
+        let cell = '<span style="color:#d4dae2;font-size:13px">空</span>';
+        if(items.length){
+          const p0 = prod(items[0].productId);
+          const pt = ptypeOf(p0);
+          const main = `<div class="cell-main ${pt.cell}">
+              ${p0&&p0.imgs&&p0.imgs.length ? `<img src="${p0.imgs[0]}">` : `<div class="noimg">${esc(p0?p0.code:'?')}</div>`}
+              ${pt.cell?`<span class="pt-ribbon ${pt.id}">${pt.name.replace('产品','')}</span>`:''}
+              <span class="qty-corner ${items[0].qty<=2?'low':''}">${items[0].qty}</span>
+            </div>`;
+          const extras = items.slice(1).map(i=>{ const p=prod(i.productId);
+            return `<span class="mini" title="${esc(p?.code||'')}">${p?.imgs?.[0]?`<img src="${p.imgs[0]}">`:''}</span>
+                    <span class="n">${i.qty}</span>`; }).join('');
+          cell = main + (items.length>1?`<div class="cell-extras">${extras}</div>`:'');
+        }
+        html += `<td class="loc-cell" onclick="openLocModal(${layer},'${side}',${row})">${cell}</td>`;
+      }
+      html += `</tr>`;
+    }
+  }
+  html += `</table></div>${guidePanel()}</div>
+    <p class="hint" style="margin-top:8px">· 大图为该库位第一个款式的产品图（保持原比例，上下撑满格子，左右留白处显示类型底色），左上角色标 = 产品类型（颜色见图例），右上角数字 = 库存数量（橙色 = ≤2 偏低）<br>
+    · 若同一格放多个款式，其余款式以小图 + 数字列在大图下方${isAdmin()?'<br>· 宽屏右侧的「仓库位置指引」由管理员在「设置 → 货架结构管理」底部上传/编辑':''}</p>
+  </div>`;
+  return html;
+}
+
+/* 仓库位置指引面板（管理员在设置里上传示意图 + 引导文字，支持多张） */
+function guideImgList(){ return db.config.guideImgs || []; }
+function guidePanel(){
+  const imgs = guideImgList(), txt = db.config.guideText;
+  if(!imgs.length && !txt) return '';
+  return `<div class="ov-guide">
+    <h3>📍 仓库位置指引</h3>
+    ${imgs.map((g,k)=>`<img class="zoomable" style="margin-bottom:8px" src="${g}" alt="仓库示意图${k+1}" onclick="openLightbox(guideImgList(),${k})">`).join('')}
+    ${txt?`<p>${esc(txt)}</p>`:''}
+  </div>`;
+}
+
+function productImgs(pid){ const p = prod(pid)||{}; const b = p.big||[];
+  /* 单机版没有图片文件服务：只有内嵌 dataURL 原图才可用，/img/... 链接回退缩略图 */
+  return (p.imgs||[]).map((s,i)=> (b[i] && b[i].startsWith('data:')) ? b[i] : s); }
+function openLocModal(layer, side, row){
+  const loc = {shelf:curShelf, layer, side, row};
+  const items = db.inventory.filter(i=>locKey(i.loc)===locKey(loc) && i.qty>0);
+  const skcs = [...new Set(items.map(i=>prod(i.productId)?.skc).filter(Boolean))];
+  const rows = items.map(i=>{
+    const p = prod(i.productId);
+    const pimgs = p?.imgs?.length ? p.imgs : [];
+    return `<div class="stock-line">
+      ${pimgs.length?`<img class="thumb zoomable" src="${pimgs[0]}" onclick="openLightbox(productImgs('${i.productId}'),0)" title="点击预览原图">`:`<span class="empty-img">无图</span>`}
+      <div style="flex:1;text-align:left;line-height:1.35"><div><b>SKU ${esc(p?.code)}</b><span class="copy-ico" title="点击复制 SKU" onclick="copyText('${esc(p?.code||'')}')"></span></div>
+        <div><span style="color:var(--sub);font-size:12px">${esc(p?.name||'')}</span>${pimgs.length>1?`<span style="color:var(--sub);font-size:11px">（共${pimgs.length}张图，点击图片可预览）</span>`:''}</div></div>
+      <span class="qty-badge ${i.qty<=2?'low':''}">${i.qty}</span>
+      ${hasPerm('take')?`<button class="btn sm" onclick="openTakeFor('${i.productId}','${locKey(loc)}')">取货</button>`:''}
+      ${hasPerm('move')?`<button class="btn sm orange" onclick="openMoveFor('${i.productId}','${locKey(loc)}')">移库</button>`:''}
+      ${isAdmin()?`<button class="btn sm red" onclick="clearSlot('${i.productId}','${locKey(loc)}')">清零</button>`:''}
+    </div>`;
+  }).join('');
+  openModal(`
+    <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${locLabel(loc)}
+      ${skcs.length?`<span style="margin-left:auto;font-size:16px;color:var(--txt);font-weight:700;letter-spacing:.3px">SKC: ${skcs.map(s=>`<span class="skc-chip top" title="点击复制 SKC" onclick="copyText('${esc(s)}')">${esc(s)}<span class="copy-ico" onclick="copyText('${esc(s)}')"></span></span>`).join(' ')}</span>`:''}
+    </h3>
+    ${rows || '<p class="hint">此库位当前为空。</p>'}
+    <div class="ops">
+      <button class="btn gray" onclick="closeModal()">关闭</button>
+      ${hasPerm('put')?`<button class="btn green" onclick="openPutTo('${locKey(loc)}')">+ 入库到该库位</button>`:''}
+    </div>`);
+}
+async function clearSlot(pid, lk){
+  if(!confirm('确认将该库位此产品库存清零？（会生成一条记录）')) return;
+  const inv = db.inventory.find(i=>i.productId===pid && locKey(i.loc)===lk);
+  if(!inv || inv.qty<=0) return;
+  const l = inv.loc;
+  db.records.unshift({id:uid(), ts:now(), type:'取货', productId:pid, qty:inv.qty,
+    from:locLabel(l), to:'', operator:session.name, note:'库位清零'});
+  inv.qty = 0; setOpsBusy(true);
+  if(!(await commit())){ setOpsBusy(false); return; }
+  closeModal(); render(); toast('已清零并记录');
+}
+
+/* ================= 出入库操作 ================= */
+let opsMode = 'take';           // take | put | move
+let opsProduct = null;
+let opsFrom = null;
+let putLoc = null, mvLoc = null;   // 入库 / 移库 目标库位（按货架结构自适应）
+
+/* 规整到当前货架结构范围内 */
+function normLoc(l){
+  if(!shelfCount()) return {shelf:1, layer:1, side:'外', row:1};
+  let shelf = parseInt(l?.shelf) || 1;
+  if(shelf < 1 || shelf > shelfCount()) shelf = 1;
+  const c = shelfCfg(shelf);
+  return { shelf,
+    layer: Math.min(Math.max(parseInt(l?.layer)||1, 1), c.layers),
+    side: l?.side==='内' ? '内' : '外',
+    row:   Math.min(Math.max(parseInt(l?.row)||1, 1), c.rows) };
+}
+/* 库位三联下拉（货架 → 层含内外 / 排 联动） */
+function locFieldsHTML(prefix, loc){
+  const l = normLoc(loc);
+  const isMv = prefix==='mv';
+  return `
+    <label class="f">${isMv?'目标货架':'货架'} <select id="${prefix}-shelf" onchange="syncLocFields('${prefix}')">${
+      db.config.shelves.map((s,i)=>`<option value="${i+1}" ${i+1===l.shelf?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+    <label class="f">层（内/外） <select id="${prefix}-layer">${layerSideOptsHTML(l.shelf, l.layer+'-'+l.side)}</select></label>
+    <label class="f">${isMv?'目标排':'第几排'} <select id="${prefix}-row">${rowOptsHTML(l.shelf, l.row)}</select></label>`;
+}
+/* 换货架时重建「层（内/外）/ 排」选项，层数排数不同的货架也能正确切换 */
+function syncLocFields(prefix){
+  const sel = document.getElementById(prefix+'-shelf');
+  if(!sel) return;
+  const shelf = parseInt(sel.value) || 1;
+  const layerEl = document.getElementById(prefix+'-layer');
+  const rowEl   = document.getElementById(prefix+'-row');
+  const c = shelfCfg(shelf);
+  const cur = String(layerEl.value||'').split('-');
+  const layer = Math.min(parseInt(cur[0])||1, c.layers);
+  const side  = cur[1]==='内' ? '内' : '外';
+  const row   = Math.min(parseInt(rowEl.value)||1, c.rows);
+  layerEl.innerHTML = layerSideOptsHTML(shelf, layer+'-'+side);
+  rowEl.innerHTML   = rowOptsHTML(shelf, row);
+}
+
+function modeBtn(id,txt,perm){
+  const ok = hasPerm(perm);
+  return `<button class="btn ${opsMode===id?'':'gray'}" ${ok?'':`disabled title="无权限"`} onclick="opsMode='${id}';opsProduct=null;opsFrom=null;render()">${txt}</button>`;
+}
+function viewOps(){
+  if(!hasPerm('take')&&!hasPerm('put')&&!hasPerm('move'))
+    return `<div class="card"><h2>出入库操作</h2><p class="hint">你还没有任何出入库权限，请联系管理员开通。</p></div>`;
+  if(!hasPerm(opsMode==='take'?'take':opsMode==='put'?'put':'move'))
+    opsMode = hasPerm('take')?'take':hasPerm('put')?'put':'move';
+  const opField = `<label class="f">操作人<input value="${esc(session.name)}（登录账号自动记录）" disabled></label>`;
+  let body = '';
+  if(opsMode==='take'){
+    body = `
+      <div class="form-grid">
+        <label class="f full">选择产品（点输入框搜索编码 / 名称）
+          <input id="p-search" placeholder="输入编码或名称搜索…" onclick="openProductPicker()" readonly value="${opsProduct?esc(opsProduct.code)+(opsProduct.name?' · '+esc(opsProduct.name):''):''}" style="cursor:pointer;background:#fafbfc">
+        </label>
+        <div class="full" id="loc-area">${opsProduct? takeArea() : '<p class="hint">先选择要取的产品，系统会列出它在哪些库位、各有多少。</p>'}</div>
+        ${opField}
+        <label class="f">备注<input id="take-note" placeholder="选填"></label>
+      </div>
+      <div class="ops" style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
+        <button class="btn red" onclick="doTake()">－ 确认取货</button>
+      </div>`;
+  }
+  if(opsMode==='put'){
+    body = `
+      <div class="form-grid">
+        <label class="f full">选择产品 <input id="p-search" readonly onclick="openProductPicker()" placeholder="点击选择产品…" value="${opsProduct?esc(opsProduct.code)+(opsProduct.name?' · '+esc(opsProduct.name):''):''}" style="cursor:pointer;background:#fafbfc"></label>
+        ${locFieldsHTML('put', putLoc)}
+        <label class="f">入库数量 <input id="put-qty" type="number" min="1" value="1"></label>
+        ${opField}
+        <label class="f">备注<input id="put-note" placeholder="选填，如：新上架"></label>
+      </div>
+      <div class="ops" style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
+        <button class="btn green" onclick="doPut()">＋ 确认入库</button>
+      </div>`;
+  }
+  if(opsMode==='move'){
+    body = `
+      <div class="form-grid">
+        <label class="f full">选择产品 <input id="p-search" readonly onclick="openProductPicker()" placeholder="点击选择产品…" value="${opsProduct?esc(opsProduct.code)+(opsProduct.name?' · '+esc(opsProduct.name):''):''}" style="cursor:pointer;background:#fafbfc"></label>
+        <div class="full" id="mv-from">${opsProduct? moveFromArea() : '<p class="hint">先选择要移库的产品。</p>'}</div>
+        ${locFieldsHTML('mv', mvLoc)}
+        <label class="f">移库数量 <input id="mv-qty" type="number" min="1" value="1"></label>
+        ${opField}
+        <label class="f">备注<input id="mv-note" placeholder="选填"></label>
+      </div>
+      <div class="ops" style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
+        <button class="btn orange" onclick="doMove()">⇄ 确认移库</button>
+      </div>`;
+  }
+  return `<div class="card">
+    <h2>出入库操作 <span class="tag">操作人自动记录为：${esc(session.name)}（登录账号）</span></h2>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      ${modeBtn('take','－ 取货','take')}${modeBtn('put','＋ 入库','put')}${modeBtn('move','⇄ 移库','move')}
+    </div>
+    ${body}
+  </div>
+  <div class="card"><h2>今日动态</h2><div id="today-list">${todayList()}</div></div>`;
+}
+
+function todayList(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const recs = db.records.filter(r=>new Date(r.ts)>=today);
+  if(!recs.length) return '<p class="hint">今天还没有操作记录。</p>';
+  const total = recs.length, pages = Math.max(1, Math.ceil(total/todayPerPage));
+  if(todayPage > pages) todayPage = pages;
+  const slice = recs.slice((todayPage-1)*todayPerPage, todayPage*todayPerPage);
+  return `<table><tr><th>时间</th><th>类型</th><th>产品</th><th>数量</th><th>位置</th><th>操作人</th><th>备注</th></tr>${
+    slice.map(r=>{const p=prod(r.productId);return `<tr>
+      <td>${fmtTime(r.ts)}</td><td><span class="rec-type ${r.type==='入库'?'t-in':r.type==='取货'?'t-out':'t-move'}">${r.type}</span></td>
+      <td style="text-align:left"><span style="display:inline-flex;align-items:center;gap:10px">${p?.imgs?.[0]?`<img class="thumb" style="width:38px;height:38px;border-radius:7px;flex:none" src="${p.imgs[0]}">`:''}<span style="line-height:1.5"><span style="display:block">SKU ${esc(p?.code||'已删除')}　<span style="color:var(--sub);font-size:12px">${esc(p?.name||'')}</span></span>${p?.skc?`<span style="display:block">SKC ${esc(p.skc)}</span>`:''}</span></span></td>
+      <td>${r.qty}</td><td>${esc(r.from||'')}${r.to?' → '+esc(r.to):''}</td><td>${esc(r.operator)}</td>
+      <td style="text-align:left;font-size:12px">${esc(r.note||'')}</td></tr>`;}).join('')}</table>
+    <div class="pager">${pagerBarHTML(total, todayPage, pages, todayPerPage, 'todayGo', 'todayPer', '条')}</div>`;
+}
+
+function takeArea(){
+  const locs = productLocations(opsProduct.id);
+  if(!locs.length) return '<p class="hint" style="color:var(--red)">该产品当前没有库存记录，请先入库。</p>';
+  return `<b style="font-size:13px">选择取货库位：</b>` + locs.map(i=>
+    `<div class="stock-line ${opsFrom===locKey(i.loc)?'sel':''}" onclick="opsFrom='${locKey(i.loc)}';render()">
+      <span>${locLabel(i.loc)}</span><span class="qty-badge">${i.qty}</span></div>`).join('')
+    + `<label class="f" style="margin-top:8px">取货数量 <input id="take-qty" type="number" min="1" value="1"></label>`;
+}
+function moveFromArea(){
+  const locs = productLocations(opsProduct.id);
+  if(!locs.length) return '<p class="hint" style="color:var(--red)">该产品当前没有库存记录。</p>';
+  return `<b style="font-size:13px">选择源库位：</b>` + locs.map(i=>
+    `<div class="stock-line ${opsFrom===locKey(i.loc)?'sel':''}" onclick="opsFrom='${locKey(i.loc)}';render()">
+      <span>${locLabel(i.loc)}</span><span class="qty-badge">${i.qty}</span></div>`).join('');
+}
+
+/* 产品选择器 */
+let pickerReturn = null;   // 选完产品后要回到哪个弹窗（如入库弹窗）
+function openProductPicker(){
+  const items = db.products.map(p=>`
+    <div class="picker-item" onclick="pickProduct('${p.id}')">
+      ${p.imgs?.[0]?`<img class="thumb" src="${p.imgs[0]}">`:`<span class="empty-img">无图</span>`}
+      <div><div class="code">${esc(p.code)}</div><div class="meta">${p.skc?'SKC '+esc(p.skc)+' · ':''}${esc(p.name||'')} · 总库存 ${totalStock(p.id)}</div></div>
+    </div>`).join('');
+  openModal(`
+    <h3>选择产品</h3>
+    <input id="pk-search" style="width:100%" placeholder="搜索编码 / 名称…" oninput="filterPicker(this.value)">
+    <div class="picker-list" id="pk-list">${items || '<p class="hint" style="padding:10px">还没有产品，请先到「产品管理」添加。</p>'}</div>
+    <div class="ops"><button class="btn gray" onclick="closeModal()">取消</button></div>`);
+  setTimeout(()=>{const i=document.getElementById('pk-search'); i&&i.focus();},50);
+}
+function filterPicker(kw){
+  kw = kw.trim().toLowerCase();
+  document.querySelectorAll('#pk-list .picker-item').forEach(el=>{
+    el.style.display = el.textContent.toLowerCase().includes(kw) ? '' : 'none';
+  });
+}
+function pickProduct(id){
+  opsProduct = prod(id); opsFrom = null;
+  const back = pickerReturn; pickerReturn = null;
+  closeModal();
+  if(back){ back(); return; }
+  render();
+}
+
+/* 三类操作 */
+const valOf = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+const numOf = id => { const n = parseInt(valOf(id)); return isNaN(n) ? 0 : n; };
+/* 从下拉读库位（层下拉 value 形如 `2-内`）；弹窗里没有下拉时用 fallback */
+function readLoc(prefix, fallback){
+  const s = document.getElementById(prefix+'-shelf');
+  if(!s) return fallback;
+  const ls = String(document.getElementById(prefix+'-layer').value||'').split('-');
+  return { shelf:+s.value, layer:+ls[0]||1, side: ls[1]==='内'?'内':'外',
+    row:+document.getElementById(prefix+'-row').value };
+}
+async function doTake(){
+  if(!hasPerm('take')) return toast('没有取货权限', false);
+  if(!opsProduct) return toast('请先选择产品', false);
+  if(!opsFrom) return toast('请点击选择取货库位', false);
+  const inv = db.inventory.find(i=>i.productId===opsProduct.id && locKey(i.loc)===opsFrom);
+  const qty = numOf('take-qty');
+  if(!qty || qty<1) return toast('请输入取货数量', false);
+  if(!inv || qty > inv.qty) return toast(`该库位库存不足（当前 ${inv?inv.qty:0}）`, false);
+  inv.qty -= qty;
+  db.records.unshift({id:uid(), ts:now(), type:'取货', productId:opsProduct.id, qty,
+    from:locLabel(inv.loc), to:'', operator:session.name, note:valOf('take-note').trim()});
+  setOpsBusy(true);
+  if(!(await commit())){ setOpsBusy(false); return; }   // 失败：内存已回滚、弹窗与输入都保留
+  opsProduct=null; opsFrom=null; closeModal(); render(); toast(`已取货 ${qty} 件，库存已扣减`);
+}
+async function doPut(){
+  if(!hasPerm('put')) return toast('没有入库权限', false);
+  if(!opsProduct) return toast('请先选择产品', false);
+  const qty = numOf('put-qty');
+  if(!qty || qty<1) return toast('请输入入库数量', false);
+  const loc = readLoc('put', putLoc);
+  if(!loc) return toast('请选择入库库位', false);
+  let inv = invAt(opsProduct.id, loc);
+  if(inv) inv.qty += qty;
+  else db.inventory.push({id:uid(), productId:opsProduct.id, loc, qty});
+  db.records.unshift({id:uid(), ts:now(), type:'入库', productId:opsProduct.id, qty,
+    from:'', to:locLabel(loc), operator:session.name, note:valOf('put-note').trim()});
+  setOpsBusy(true);
+  if(!(await commit())){ setOpsBusy(false); return; }
+  opsProduct=null; closeModal(); render(); toast(`已入库 ${qty} 件到 ${locLabel(loc)}`);
+}
+async function doMove(){
+  if(!hasPerm('move')) return toast('没有移库权限', false);
+  if(!opsProduct) return toast('请先选择产品', false);
+  if(!opsFrom) return toast('请点击选择源库位', false);
+  const inv = db.inventory.find(i=>i.productId===opsProduct.id && locKey(i.loc)===opsFrom);
+  const qty = numOf('mv-qty');
+  if(!qty || qty<1) return toast('请输入移库数量', false);
+  if(!inv || qty > inv.qty) return toast(`源库位库存不足（当前 ${inv?inv.qty:0}）`, false);
+  const to = readLoc('mv', mvLoc);
+  if(!to) return toast('请选择目标库位', false);
+  if(locKey(to)===opsFrom) return toast('目标库位与源库位相同', false);
+  inv.qty -= qty;
+  let dst = invAt(opsProduct.id, to);
+  if(dst) dst.qty += qty; else db.inventory.push({id:uid(), productId:opsProduct.id, loc:to, qty});
+  db.records.unshift({id:uid(), ts:now(), type:'移库', productId:opsProduct.id, qty,
+    from:locLabel(inv.loc), to:locLabel(to), operator:session.name, note:valOf('mv-note').trim()});
+  setOpsBusy(true);
+  if(!(await commit())){ setOpsBusy(false); return; }
+  opsProduct=null; opsFrom=null; closeModal(); render(); toast('移库完成');
+}
+
+/* ---- 库位弹窗里的「取货 / 移库 / 入库」→ 原地弹出操作窗口 ---- */
+function opProdCard(p, sub){
+  return `<div class="mop-card">
+    ${p.imgs?.length?`<img class="thumb zoomable" src="${p.imgs[0]}" onclick="openLightbox(productImgs('${p.id}'),0)" title="点击预览原图">`:`<span class="empty-img">无图</span>`}
+    <div class="mop-info">
+      <div><b>${esc(p.code)}</b> ${p.name?`<span style="color:var(--sub);font-size:12px">${esc(p.name)}</span>`:''}</div>
+      <div class="mop-loc">${sub}</div>
+    </div>
+  </div>`;
+}
+function openTakeFor(pid, lk){
+  if(!hasPerm('take')) return toast('没有取货权限', false);
+  const p = prod(pid), l = parseLocKey(lk);
+  const inv = db.inventory.find(i=>i.productId===pid && locKey(i.loc)===lk);
+  if(!p || !inv || inv.qty<=0) return toast('该库位已无库存', false);
+  opsProduct = p; opsFrom = lk;
+  const quick = inv.qty<=8 ? Array.from({length:inv.qty},(_,k)=>k+1) : [1,2,3];
+  openModal(`
+    <h3>－ 取货</h3>
+    ${opProdCard(p, `📍 ${locLabel(l)} · 现有 <b>${inv.qty}</b> 件`)}
+    <div class="form-grid" style="margin-top:12px">
+      <label class="f">取货数量 <input id="take-qty" type="number" min="1" max="${inv.qty}" value="1"></label>
+      <label class="f">操作人 <input value="${esc(session.name)}（自动记录）" disabled></label>
+      <label class="f full">备注 <input id="take-note" placeholder="选填，如：客户订单 / 出货"></label>
+    </div>
+    <div class="mop-quick">
+      <span>快捷数量：</span>
+      ${quick.map(n=>`<button class="btn gray" onclick="document.getElementById('take-qty').value=${n}">${n}</button>`).join('')}
+      ${inv.qty>8?`<button class="btn gray" onclick="document.getElementById('take-qty').value=${inv.qty}">全部 ${inv.qty}</button>`:''}
+    </div>
+    <div class="ops">
+      <button class="btn gray" onclick="closeModal()">取消</button>
+      <button class="btn red" onclick="doTake()">－ 确认取货</button>
+    </div>`);
+  setTimeout(()=>{const el=document.getElementById('take-qty'); el&&el.select&&el.select();},50);
+}
+function parseLocKey(lk){
+  const [shelf,layer,side,row] = lk.split('-');
+  return {shelf:+shelf, layer:+layer, side, row:+row};
+}
+function openPutTo(lk){
+  if(!hasPerm('put')) return toast('没有入库权限', false);
+  putLoc = parseLocKey(lk);
+  openPutModal();
+}
+function openPutModal(){
+  const l = putLoc || normLoc({shelf:curShelf,layer:1,side:'外',row:1});
+  putLoc = l;
+  openModal(`
+    <h3>＋ 入库</h3>
+    <div class="form-grid">
+      <label class="f full">选择产品（点输入框搜索编码 / 名称）
+        <input id="p-search" readonly onclick="openProductPickerForPut()" placeholder="点击选择产品…" value="${opsProduct?esc(opsProduct.code)+(opsProduct.name?' · '+esc(opsProduct.name):''):''}" style="cursor:pointer;background:#fafbfc">
+      </label>
+      <div class="full mop-card" style="background:#f0f7f2;border-color:#cfe6d8">
+        <div class="mop-info"><div>入库库位</div><div class="mop-loc">📍 <b>${locLabel(l)}</b></div></div>
+      </div>
+      <label class="f">入库数量 <input id="put-qty" type="number" min="1" value="1"></label>
+      <label class="f">操作人 <input value="${esc(session.name)}（自动记录）" disabled></label>
+      <label class="f full">备注 <input id="put-note" placeholder="选填，如：新上架"></label>
+    </div>
+    <div class="ops">
+      <button class="btn gray" onclick="closeModal()">取消</button>
+      <button class="btn green" onclick="doPut()">＋ 确认入库</button>
+    </div>`);
+  setTimeout(()=>{const el=document.getElementById('put-qty'); el&&el.select&&el.select();},50);
+}
+function openProductPickerForPut(){
+  pickerReturn = openPutModal;
+  openProductPicker();
+}
+function openMoveFor(pid, lk){
+  if(!hasPerm('move')) return toast('没有移库权限', false);
+  const p = prod(pid), l = parseLocKey(lk);
+  const inv = db.inventory.find(i=>i.productId===pid && locKey(i.loc)===lk);
+  if(!p || !inv || inv.qty<=0) return toast('该库位已无库存', false);
+  opsProduct = p; opsFrom = lk;
+  const c = shelfCfg(l.shelf);
+  mvLoc = normLoc({shelf:l.shelf, layer:l.layer, side:l.side, row: (l.row>=c.rows? 1 : l.row+1)});
+  const locs = productLocations(pid);
+  openModal(`
+    <h3>⇄ 移库</h3>
+    ${opProdCard(p, `📍 目标：${locLabel(mvLoc)}`)}
+    <div class="form-grid" style="margin-top:12px">
+      <label class="f full">源库位（该产品现有库存位置）
+        <select id="mv-from-sel" onchange="mvFromChange(this.value)">
+          ${locs.map(i=>`<option value="${locKey(i.loc)}" ${locKey(i.loc)===lk?'selected':''}>${locLabel(i.loc)}（${i.qty} 件）</option>`).join('')}
+        </select>
+      </label>
+      ${locFieldsHTML('mv', mvLoc)}
+      <label class="f">移库数量 <input id="mv-qty" type="number" min="1" max="${inv.qty}" value="1"></label>
+      <label class="f">操作人 <input value="${esc(session.name)}（自动记录）" disabled></label>
+      <label class="f full">备注 <input id="mv-note" placeholder="选填，如：换层 / 整理"></label>
+    </div>
+    <div class="ops">
+      <button class="btn gray" onclick="closeModal()">取消</button>
+      <button class="btn orange" onclick="doMove()">⇄ 确认移库</button>
+    </div>`);
+}
+function mvFromChange(lk){
+  opsFrom = lk;
+  const inv = db.inventory.find(i=>i.productId===opsProduct.id && locKey(i.loc)===lk);
+  const q = inv ? inv.qty : 0;
+  const el = document.getElementById('mv-qty');
+  if(el){ el.max = q; if(+el.value > q) el.value = q; }
+}
+
+/* ================= 产品管理（多图 + 拖拽） ================= */
+let pdEditId = null, pdImgs = [];
+function viewProducts(){
+  const canEdit = hasPerm('products');
+  return `
+  ${canEdit?`
+  <div class="card">
+    <h2>${pdEditId? '编辑产品' : '新增产品'} <span class="tag">SKU = 库存编码（一库936809149 这类） · SKC = 在售编码</span></h2>
+    <div class="form-grid">
+      <label class="f">产品编码 SKU *<input id="pd-code" placeholder="库存编码，如：一库936809149" value="${pdEditId?esc(prod(pdEditId).code):''}"></label>
+      <label class="f">在售编码 SKC<input id="pd-skc" placeholder="在售编码，选填" value="${pdEditId?esc(prod(pdEditId).skc||''):''}"></label>
+      <label class="f">款式名称<input id="pd-name" placeholder="如：火烈鸟霓虹灯" value="${pdEditId?esc(prod(pdEditId).name||''):''}"></label>
+      <label class="f">产品类型<select id="pd-type">${PTYPES.map(t=>
+        `<option value="${t.id}" ${pdEditId&&ptypeOf(prod(pdEditId)).id===t.id?'selected':''}>${t.name}</option>`).join('')}</select></label>
+      <div class="full">
+        <div class="dropzone" id="dz" onclick="document.getElementById('pd-file').click()">
+          📷 拖拽图片到此处上传，或点击选择文件（可多选，第一张为主图，最多 8 张）
+        </div>
+        <input type="file" id="pd-file" accept="image/*" multiple style="display:none" onchange="pdPickFiles(this.files)">
+        <div class="img-strip" id="pd-strip">${pdStrip()}</div>
+      </div>
+      <label class="f full">备注<input id="pd-note" value="${pdEditId?esc(prod(pdEditId).note||''):''}" placeholder="选填"></label>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:12px;justify-content:flex-end">
+      ${pdEditId?`<button class="btn gray" onclick="pdEditId=null;pdImgs=[];render()">取消编辑</button>`:''}
+      <button class="btn" onclick="pdSave()">${pdEditId?'保存修改':'＋ 添加产品'}</button>
+    </div>
+  </div>`:''}
+  <div class="card">
+    <h2>产品列表</h2>
+    <div class="searchbar">
+      <input id="pd-q" placeholder="搜索 SKU / SKC / 名称 / 类型…" oninput="pdPage=1;pdFilter()" style="flex:1">
+      <select id="pd-type-f" onchange="pdPage=1;pdFilter()" style="height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff;color:var(--txt)">
+        <option value="">全部类型</option>
+        ${PTYPES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}
+      </select>
+    </div>
+    <div style="overflow:auto"><table><tr><th>图片</th><th>SKU</th><th>SKC</th><th>名称</th><th>类型</th><th>总库存</th><th>存放库位</th><th>备注</th>${canEdit?'<th>操作</th>':''}</tr>
+    <tbody id="pd-body">${productRows()}</tbody></table></div>
+    <div id="pd-pager" class="pd-pager">${pdPagerHTML()}</div>
+  </div>`;
+}
+function pdStrip(){
+  if(!pdImgs.length) return '<span class="hint">还没有图片</span>';
+  return pdImgs.map((d,i)=>`<span class="shot ${i===0?'main':''}">
+    <img src="${d}"><button class="rm" onclick="pdRmImg(${i})">×</button></span>`).join('');
+}
+function pdAddImgs(files){
+  readImages(files, list=>{
+    if(!list.length) return toast('没有可用的图片文件', false);
+    pdImgs = pdImgs.concat(list).slice(0,8);
+    const strip = document.getElementById('pd-strip');
+    if(strip) strip.innerHTML = pdStrip();
+    toast(`已添加 ${list.length} 张图片`);
+  });
+}
+function pdPickFiles(files){ pdAddImgs(files); document.getElementById('pd-file').value=''; }
+function pdRmImg(i){ pdImgs.splice(i,1); document.getElementById('pd-strip').innerHTML = pdStrip(); }
+/* 产品列表分页与筛选 */
+let pdPage = 1;
+let PD_PER_PAGE = 20;
+let todayPage = 1, todayPerPage = 10;   /* 今日动态分页：默认每页 10 条 */
+let recPage = 1, recPerPage = 20;       /* 操作记录分页：默认每页 20 条，不再截断 300 条 */
+
+/* 通用分页条：右下角、页码按钮 + 每页条数下拉（产品列表与今日动态共用） */
+function pagerBarHTML(total, cur, pages, perPage, goFn, perFn, unit){
+  let nums = [];
+  if(pages <= 9){ nums = Array.from({length:pages},(_,i)=>i+1); }
+  else{
+    let raw = [1, pages];
+    for(let n=cur-1; n<=cur+1; n++) if(n>1 && n<pages) raw.push(n);
+    raw = [...new Set(raw)].sort((a,b)=>a-b);
+    raw.forEach((n,i)=>{ if(i && n-raw[i-1]>1) nums.push('…'); nums.push(n); });
+  }
+  const btn = (n,label,active)=>`<button class="btn sm ${active?'':'gray'}" ${active?'style="pointer-events:none"':''} onclick="${goFn}(${n})">${label}</button>`;
+  return `<label class="pager-per-label">每页 <select class="pager-per" onchange="${perFn}(+this.value)">
+      <option value="10" ${perPage===10?'selected':''}>10</option>
+      <option value="20" ${perPage===20?'selected':''}>20</option></select> 条</label>
+    <span class="pd-info">共 ${total} ${unit} · 第 ${cur}/${pages} 页</span>
+    ${cur>1?btn(cur-1,'‹ 上一页'):''}
+    ${nums.map(n=>n==='…'?`<span class="pd-ellipsis">…</span>`:btn(n,n,n===cur)).join('')}
+    ${cur<pages?btn(cur+1,'下一页 ›'):''}`;
+}
+function pdPer(n){ PD_PER_PAGE = n; pdPage = 1; pdFilter(); }
+function todayGo(n){ todayPage = n; refreshTodayList(); }
+function todayPer(n){ todayPerPage = n; todayPage = 1; refreshTodayList(); }
+function refreshTodayList(){ const el = document.getElementById('today-list'); if(el) el.innerHTML = todayList(); }
+function recGo(n){ recPage = n; recFilter(); }
+function recPer(n){ recPerPage = n; recPage = 1; recFilter(); }
+function pdFiltered(kw){
+  kw = (kw||'').trim().toLowerCase();
+  const typeSel = document.getElementById('pd-type-f')?.value || '';
+  return db.products.filter(p=>
+    (!kw || (p.code+' '+(p.skc||'')+' '+(p.name||'')+' '+(ptypeOf(p).name)+' '+(p.note||'')).toLowerCase().includes(kw)) &&
+    (!typeSel || ptypeOf(p).id===typeSel));
+}
+function pdPages(kw){ return Math.max(1, Math.ceil(pdFiltered(kw).length / PD_PER_PAGE)); }
+function productRows(kw){
+  const canEdit = hasPerm('products');
+  const list = pdFiltered(kw);
+  const pages = pdPages(kw);
+  if(pdPage > pages) pdPage = pages;
+  const slice = list.slice((pdPage-1)*PD_PER_PAGE, pdPage*PD_PER_PAGE);
+  const colN = canEdit ? 9 : 8;
+  const filtered = (kw||'').trim() || document.getElementById('pd-type-f')?.value;
+  if(!slice.length) return `<tr><td colspan="${colN}" style="color:var(--sub);padding:20px">${filtered?'没有匹配的产品，换个关键词或类型试试':'还没有产品'+(canEdit?'，先用上方表单添加':'')}。</td></tr>`;
+  return slice.map(p=>{
+    const locs = productLocations(p.id).map(i=>`${locLabel(i.loc)}×${i.qty}`).join('；') || '—';
+    const t = totalStock(p.id);
+    const pt = ptypeOf(p);
+    return `<tr>
+      <td>${p.imgs?.length?`<img class="thumb zoomable" src="${p.imgs[0]}" onclick="openLightbox(productImgs('${p.id}'),0)" title="点击预览原图">${p.imgs.length>1?`<span style="font-size:11px;color:var(--sub)">+${p.imgs.length-1}</span>`:''}`:`<span class="empty-img">无图</span>`}</td>
+      <td><b>${esc(p.code)}</b><span class="copy-ico" title="点击复制 SKU" onclick="copyText('${esc(p.code)}')"></span></td>
+      <td>${p.skc?`${esc(p.skc)}<span class="copy-ico" title="点击复制 SKC" onclick="copyText('${esc(p.skc)}')"></span>`:'—'}</td><td>${esc(p.name||'')}</td>
+      <td><span class="type-tag ${pt.cls}">${pt.name}</span></td>
+      <td><span class="qty-badge ${t===0?'low':''}">${t}</span></td>
+      <td style="text-align:left;font-size:12px">${locs}</td>
+      <td style="text-align:left;font-size:12px">${esc(p.note||'')}</td>
+      ${canEdit?`<td style="white-space:nowrap">
+        <button class="btn sm gray" onclick="pdEdit('${p.id}')">编辑</button>
+        ${hasPerm('put')?`<button class="btn sm" onclick="switchTab('ops');opsMode='put';opsProduct=prod('${p.id}');render()">入库</button>`:''}
+        <button class="btn sm red" onclick="pdDel('${p.id}')">删除</button>
+      </td>`:''}</tr>`;
+  }).join('');
+}
+function pdFilter(){
+  const kw = document.getElementById('pd-q').value;
+  document.getElementById('pd-body').innerHTML = productRows(kw);
+  document.getElementById('pd-pager').innerHTML = pdPagerHTML(kw);
+}
+function pdGo(n){ pdPage = n; pdFilter(); }
+function pdPagerHTML(kw){
+  const total = pdFiltered(kw).length;
+  if(!total) return '';
+  const pages = pdPages(kw);
+  const cur = Math.min(pdPage, pages);
+  return pagerBarHTML(total, cur, pages, PD_PER_PAGE, 'pdGo', 'pdPer', '款');
+}
+function pdSave(){
+  const code = document.getElementById('pd-code').value.trim();
+  if(!code) return toast('请填写产品编码 SKU', false);
+  const skc = document.getElementById('pd-skc').value.trim();
+  const name = document.getElementById('pd-name').value.trim();
+  const type = document.getElementById('pd-type').value;
+  const note = document.getElementById('pd-note').value.trim();
+  if(pdEditId){
+    const p = prod(pdEditId);
+    Object.assign(p, {code, skc, name, type, note, imgs: pdImgs.length? pdImgs.slice() : (p.imgs||[])});
+    toast('已保存修改');
+  }else{
+    if(db.products.some(p=>p.code===code)) return toast('SKU 编码已存在', false);
+    db.products.push({id:uid(), code, skc, name, type, note, imgs:pdImgs.slice(), createdAt:now()});
+    toast('已添加产品');
+  }
+  pdEditId=null; pdImgs=[]; commitThen(()=>{ render(); });
+}
+function pdEdit(id){ pdEditId=id; pdImgs=(prod(id).imgs||[]).slice(); render(); scrollTo(0,0); }
+function pdDel(id){
+  if(totalStock(id)>0) return toast('该产品仍有库存，请先取完或清零', false);
+  if(!confirm('确认删除该产品？其历史记录将保留。')) return;
+  db.products = db.products.filter(p=>p.id!==id); commitThen(()=>{ render(); toast('已删除'); });
+}
+/* 拖拽上传（事件委托，拖到虚线框上松手即上传） */
+document.addEventListener('dragover', e=>{
+  const dz = e.target.closest && e.target.closest('.dropzone');
+  if(dz){ e.preventDefault(); dz.classList.add('drag'); }
+});
+document.addEventListener('dragleave', e=>{
+  const dz = e.target.closest && e.target.closest('.dropzone');
+  if(dz) dz.classList.remove('drag');
+});
+document.addEventListener('drop', e=>{
+  const dz = e.target.closest && e.target.closest('.dropzone');
+  if(dz){
+    e.preventDefault(); dz.classList.remove('drag');
+    if(dz.classList.contains('guide-dz')){          // 仓库示意图（多张，压到 900px）
+      [...(e.dataTransfer.files||[])].filter(f=>f.type.startsWith('image/'))
+        .forEach(f=>readImage(f, d=>addGuideImg(d), 900));
+    }else pdAddImgs(e.dataTransfer.files);          // 产品图
+  }
+});
+
+/* ================= 操作记录 ================= */
+function viewRecords(){
+  return `
+  <div class="card">
+    <h2>操作记录 <span class="tag">相当于 Excel 的「取存记录」表，可导出</span></h2>
+    <div class="searchbar">
+      <select id="rf-type"><option value="">全部类型</option><option>取货</option><option>入库</option><option>移库</option></select>
+      <select id="rf-op"><option value="">全部操作人</option>${db.users.map(u=>`<option>${esc(u.name)}</option>`).join('')}</select>
+      <input type="date" id="rf-d1" title="开始日期"> <span style="color:var(--sub)">至</span> <input type="date" id="rf-d2" title="结束日期">
+      <input id="rf-kw" placeholder="搜编码 / 位置…">
+      <button class="btn sm" onclick="recFilter(1)">筛选</button>
+      <button class="btn sm gray" onclick="document.getElementById('rf-type').value='';document.getElementById('rf-op').value='';document.getElementById('rf-d1').value='';document.getElementById('rf-d2').value='';document.getElementById('rf-kw').value='';recFilter(1)">重置</button>
+      <button class="btn sm green" onclick="exportRecordsCSV()">⬇ 导出 CSV（Excel 可打开）</button>
+    </div>
+    <div style="overflow:auto"><table><thead><tr><th>时间</th><th>类型</th><th>产品图片</th><th>SKU</th><th>产品名称</th><th>SKC</th><th>数量</th><th>位置</th><th>操作人</th><th>备注</th></tr></thead>
+    <tbody id="rec-body">${recordRows()}</tbody></table></div>
+  </div>`;
+}
+function recordRows(){
+  const t = document.getElementById('rf-type')?.value || '';
+  const op = document.getElementById('rf-op')?.value || '';
+  const d1 = document.getElementById('rf-d1')?.value, d2 = document.getElementById('rf-d2')?.value;
+  const kw = (document.getElementById('rf-kw')?.value || '').trim().toLowerCase();
+  let list = db.records;
+  if(t) list = list.filter(r=>r.type===t);
+  if(op) list = list.filter(r=>r.operator===op);
+  if(d1) list = list.filter(r=>localDay(r.ts) >= d1);
+  if(d2) list = list.filter(r=>localDay(r.ts) <= d2);
+  if(kw) list = list.filter(r=>{
+    const p = prod(r.productId);
+    return ((p?.code||'')+' '+(p?.name||'')+' '+(p?.skc||'')+' '+r.from+' '+r.to+' '+(r.note||'')).toLowerCase().includes(kw);
+  });
+  if(!list.length) return `<tr><td colspan="10" style="color:var(--sub);padding:20px">暂无记录</td></tr>`;
+  const total = list.length, pages = Math.max(1, Math.ceil(total/recPerPage));
+  if(recPage > pages) recPage = pages;
+  const slice = list.slice((recPage-1)*recPerPage, recPage*recPerPage);
+  const rows = slice.map(r=>{
+    const p = prod(r.productId);
+    return `<tr><td>${fmtTime(r.ts)}</td>
+      <td><span class="rec-type ${r.type==='入库'?'t-in':r.type==='取货'?'t-out':'t-move'}">${r.type}</span></td>
+      <td>${p?.imgs?.[0]?`<img class="thumb" style="width:36px;height:36px" src="${p.imgs[0]}">`:'—'}</td>
+      <td style="text-align:left"><b>${esc(p?.code||'(已删除)')}</b></td>
+      <td style="text-align:left">${esc(p?.name||'—')}</td>
+      <td style="text-align:left">${p?.skc?`<b>${esc(p.skc)}</b>`:'—'}</td><td>${r.qty}</td>
+      <td style="text-align:left;font-size:12px">${esc(r.from||'')}${r.to?' → '+esc(r.to):''}</td>
+      <td>${esc(r.operator)}</td><td style="text-align:left;font-size:12px">${esc(r.note||'')}</td></tr>`;
+  }).join('');
+  return rows + `<tr><td colspan="10"><div class="pager">${pagerBarHTML(total, recPage, pages, recPerPage, 'recGo', 'recPer', '条')}</div></td></tr>`;
+}
+function recFilter(reset){
+  if(reset) recPage = 1;
+  const el = document.getElementById('rec-body');
+  if(el) el.innerHTML = recordRows();
+}
+
+/* CSV */
+function csv(rows){
+  return '\ufeff' + rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+}
+function download(name, content, mime='text/csv'){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content],{type:mime}));
+  a.download = name; a.click();
+}
+function exportRecordsCSV(){
+  const head = ['时间','类型','产品编码SKU','产品名称','SKC','数量','源位置','目标位置','操作人','备注'];
+  const rows = db.records.map(r=>{const p=prod(r.productId);
+    return [fmtTime(r.ts), r.type, p?.code||'', p?.name||'', p?.skc||'', r.qty, r.from||'', r.to||'', r.operator, r.note||''];});
+  if(!rows.length) return toast('暂无记录可导出', false);
+  download(`取存记录_${new Date().toISOString().slice(0,10)}.csv`, csv([head,...rows]));
+}
+
+/* ================= 设置 / 数据（含用户权限管理） ================= */
+function viewSettings(){
+  const totalQty = db.inventory.reduce((s,i)=>s+i.qty,0);
+  return `
+  <div class="card">
+    <h2>仓库概况</h2>
+    <div class="stat">
+      <div class="box"><span>产品款数</span><b>${db.products.length}</b></div>
+      <div class="box"><span>货架数量</span><b>${shelfCount()}</b></div>
+      <div class="box"><span>库位总数</span><b>${db.config.shelves.reduce((s,x)=>s+x.layers*x.rows*2,0)}</b></div>
+      <div class="box"><span>库存总数</span><b>${totalQty}</b></div>
+      <div class="box"><span>操作记录</span><b>${db.records.length}</b></div>
+      <div class="box"><span>注册账号</span><b>${db.users.length}</b></div>
+    </div>
+  </div>
+  ${isAdmin()? viewShelfMgmt() : ''}
+  ${isAdmin()? viewUserMgmt() : ''}
+  ${isSuper()? `
+  <div class="card">
+    <h2>数据备份与恢复 <span class="tag">超级管理员专用</span></h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn green" onclick="exportAll()">⬇ 导出全部数据（JSON 备份）</button>
+      <label class="btn gray" style="cursor:pointer">⬆ 导入备份文件<input type="file" accept=".json" style="display:none" onchange="importAll(this)"></label>
+      <button class="btn gray" onclick="exportInventoryCSV()">⬇ 导出当前库存表（CSV）</button>
+    </div>
+    <p class="hint" style="margin-top:10px">数据与账号均保存在本机浏览器中。换电脑 / 换浏览器不会自动同步，请定期导出 JSON 备份。
+    多名员工同时使用时建议部署服务器版（多人共用同一份数据）。</p>
+    <p class="hint">当前账号「${esc(session.name)}」为超级管理员，此区域仅你可见。</p>
+  </div>
+  <div class="card">
+    <h2>危险操作 <span class="tag">超级管理员专用</span></h2>
+    <button class="btn red" onclick="wipeAll()">清空全部数据（慎用）</button>
+  </div>` : `
+  <div class="card">
+    <h2>数据备份与恢复</h2>
+    <p class="hint">导出备份 / 导入备份 / 清空数据仅限<b>超级管理员</b>操作，当前超级管理员为「${esc(ownerName())}」。
+    如需备份请联系该账号导出 JSON 文件。</p>
+  </div>`}`;
+}
+/* ---------- 货架结构管理（管理员） ---------- */
+function viewShelfMgmt(){
+  const total = db.config.shelves.reduce((s,x)=>s + x.layers*x.rows*2, 0);
+  return `<div class="card">
+    <h2>货架结构管理 <span class="tag">仅管理员 · 每个货架的层数、排数可各不相同</span></h2>
+    <div style="overflow:auto"><table>
+      <tr><th>序号</th><th>货架名称</th><th>层数</th><th>排数</th><th>库位总数</th><th>在用库位</th><th>操作</th></tr>
+      ${db.config.shelves.map((s,i)=>{
+        const used = new Set(db.inventory.filter(x=>x.loc.shelf===i+1 && x.qty>0)
+          .map(x=>x.loc.layer+'-'+x.loc.side+'-'+x.loc.row)).size;
+        return `<tr>
+          <td>${i+1}</td>
+          <td><input value="${esc(s.name)}" style="width:110px" onchange="renameShelf(${i+1},this.value)"></td>
+          <td><input type="number" min="1" max="12" value="${s.layers}" style="width:68px" onchange="setShelfCap(${i+1},'layers',this.value)"></td>
+          <td><input type="number" min="1" max="40" value="${s.rows}" style="width:68px" onchange="setShelfCap(${i+1},'rows',this.value)"></td>
+          <td>${s.layers*s.rows*2}</td>
+          <td>${used}</td>
+          <td style="white-space:nowrap">
+            <button class="btn sm" onclick="editShelfModal(${i+1})">编辑</button>
+            <button class="btn sm red" onclick="delShelf(${i+1})">删除</button>
+          </td>
+        </tr>`;}).join('')}
+      <tr><td colspan="4" style="text-align:right"><b>合计</b></td><td colspan="3"><b>${total}</b> 个库位</td></tr>
+    </table></div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn green" onclick="addShelf()">＋ 添加一个货架</button>
+      <button class="btn gray" onclick="batchShelves()">⚙ 批量添加（一次建多个同规格货架）</button>
+    </div>
+    <div class="form-grid" style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)">
+      <label class="f full"><b style="color:var(--txt);font-size:13px">📍 仓库位置指引</b><span>显示在「货架总览」右侧，帮员工快速找到货架（可上传多张带标注的现场照片）</span></label>
+      <div class="full">
+        <div class="dropzone guide-dz" onclick="document.getElementById('guide-file').click()">🖼️ 点击或拖拽上传仓库示意图（可一次选多张，会压缩到 900px 宽）</div>
+        <input type="file" id="guide-file" accept="image/*" multiple style="display:none" onchange="guidePickFile(this)">
+        ${guideImgList().length?`<div class="img-strip">${guideImgList().map((g,k)=>`<span class="shot"><img class="zoomable" src="${g}" style="width:140px;height:100px;object-fit:cover" onclick="openLightbox(guideImgList(),${k})"><button class="rm" onclick="removeGuideImg(${k})">×</button></span>`).join('')}</div>`:''}
+      </div>
+      <label class="f full">引导文字<textarea id="guide-text" rows="3" style="width:100%" placeholder="如：货架一至五从门口往里依次排列，第五架靠窗；重货请放第 1-2 层。">${esc(db.config.guideText||'')}</textarea></label>
+      <div class="full" style="text-align:right"><button class="btn sm" onclick="setGuideText()">保存引导文字</button></div>
+    </div>
+    <p class="hint" style="margin-top:10px">
+      · 库位总数 = 层数 × 排数 × 2（每层分内 / 外两面）<br>
+      · 层数上限 12，排数上限 40；改小层数或排数、删除货架前，若该范围仍有库存，系统会拦截并提示<br>
+      · 修改后「货架总览」和出入库操作里的下拉选项会自动跟着变化</p>
+  </div>`;
+}
+function addShelf(){
+  const last = db.config.shelves[db.config.shelves.length-1];
+  db.config.shelves.push({id:uid(), name:'货架'+cn(shelfCount()+1),
+    layers: last? last.layers : 5, rows: last? last.rows : 8});
+  commitThen(()=>{ render(); toast('已添加货架'); });
+}
+function batchShelves(){
+  const n = parseInt(prompt('要批量添加几个货架？（1-50）', '10'));
+  if(!n || n<1) return;
+  const cnt = Math.min(n, 50);
+  const layers = clampInt(prompt('这些货架每个多少层？（1-12）', '5'), 1, 12, 5);
+  const rows   = clampInt(prompt('这些货架每个多少排？（1-40）', '8'), 1, 40, 8);
+  for(let k=0;k<cnt;k++){
+    db.config.shelves.push({id:uid(), name:'货架'+cn(shelfCount()+1), layers, rows});
+  }
+  commitThen(()=>{ render(); toast(`已批量添加 ${cnt} 个货架（各 ${layers} 层 × ${rows} 排）`); });
+}
+/* 编辑单个货架（弹窗：名称 / 层数 / 排数） */
+function editShelfModal(i){
+  const s = shelfCfg(i); if(!s) return;
+  openModal(`<h3>编辑货架（第 ${i} 架）</h3>
+    <div class="form-grid">
+      <label class="f">货架名称<input id="es-name" value="${esc(s.name)}"></label>
+      <label class="f"> </label>
+      <label class="f">层数（1-12）<input id="es-layers" type="number" min="1" max="12" value="${s.layers}"></label>
+      <label class="f">排数（1-40）<input id="es-rows" type="number" min="1" max="40" value="${s.rows}"></label>
+    </div>
+    <p class="hint" style="margin-top:10px">缩小层数/排数前，请确认该范围内的库位已清空，否则会被拦截。</p>
+    <div class="ops">
+      <button class="btn gray" onclick="closeModal()">取消</button>
+      <button class="btn" onclick="applyShelfEdit(${i})">保存</button>
+    </div>`);
+}
+function applyShelfEdit(i){
+  const s = shelfCfg(i); if(!s) return;
+  const name = (document.getElementById('es-name').value.trim()) || s.name;
+  const layers = clampInt(document.getElementById('es-layers').value, 1, 12, s.layers);
+  const rows   = clampInt(document.getElementById('es-rows').value,   1, 40, s.rows);
+  if(layers < s.layers && db.inventory.some(x=>x.loc.shelf===i && x.qty>0 && x.loc.layer>layers))
+    return toast(`第 ${layers+1}~${s.layers} 层还有库存，请先清理`, false);
+  if(rows < s.rows && db.inventory.some(x=>x.loc.shelf===i && x.qty>0 && x.loc.row>rows))
+    return toast(`第 ${rows+1}~${s.rows} 排还有库存，请先清理`, false);
+  s.name = name; s.layers = layers; s.rows = rows;
+  db.inventory = db.inventory.filter(x=> x.loc.shelf!==i || x.qty>0 || (x.loc.layer<=layers && x.loc.row<=rows));
+  commitThen(()=>{ closeModal(); render(); toast(`「${name}」已更新：${layers} 层 × ${rows} 排`); });
+}
+/* 仓库位置指引（多张示意图 + 文字） */
+function guidePickFile(input){
+  [...(input.files||[])].filter(f=>f.type.startsWith('image/'))
+    .forEach(f=>readImage(f, d=>addGuideImg(d), 900));
+  input.value='';
+}
+function addGuideImg(d){
+  if(!d) return;
+  if(!db.config.guideImgs) db.config.guideImgs = [];
+  db.config.guideImgs.push(d);
+  commitThen(()=>{ render(); toast('示意图已上传（共 '+db.config.guideImgs.length+' 张）'); });
+}
+function removeGuideImg(k){
+  db.config.guideImgs.splice(k,1);
+  commitThen(()=>{ render(); toast('已移除'); });
+}
+function setGuideText(){
+  db.config.guideText = (document.getElementById('guide-text').value||'').trim();
+  commitThen(()=>{ render(); toast('引导文字已保存'); });
+}
+function renameShelf(i, val){
+  const s = shelfCfg(i); if(!s) return;
+  s.name = (val||'').trim() || ('货架'+cn(i));
+  commitThen(()=>{ render(); toast('已重命名'); });
+}
+function setShelfCap(i, key, val){
+  const s = shelfCfg(i); if(!s) return;
+  const max = key==='layers' ? 12 : 40;
+  const nv = clampInt(val, 1, max, s[key]);
+  if(nv < s[key]){
+    const hit = db.inventory.filter(x=>x.loc.shelf===i && x.qty>0 &&
+      (key==='layers' ? x.loc.layer > nv : x.loc.row > nv));
+    if(hit.length){
+      toast(`该货架${key==='layers'?'更高层':'更后面的排'}还有 ${hit.length} 处库存，请先取走或移库`, false);
+      render(); return;
+    }
+  }
+  s[key] = nv;
+  db.inventory = db.inventory.filter(x=>{
+    if(x.loc.shelf!==i || x.qty>0) return true;
+    return x.loc.layer<=s.layers && x.loc.row<=s.rows;
+  });
+  commitThen(()=>{ render(); toast('规格已更新'); });
+}
+function delShelf(i){
+  const s = shelfCfg(i); if(!s) return;
+  if(shelfCount()<=1) return toast('至少要保留一个货架', false);
+  const hit = db.inventory.filter(x=>x.loc.shelf===i && x.qty>0);
+  if(hit.length) return toast(`「${s.name}」还有 ${hit.length} 处库存，请先清空`, false);
+  if(!confirm(`删除「${s.name}」？该货架空库位会被移除，其后货架序号自动前移。`)) return;
+  db.config.shelves.splice(i-1,1);
+  db.inventory = db.inventory.filter(x=>x.loc.shelf!==i);
+  db.inventory.forEach(x=>{ if(x.loc.shelf>i) x.loc.shelf--; });
+  if(curShelf>shelfCount()) curShelf = shelfCount();
+  commitThen(()=>{ render(); toast('已删除货架'); });
+}
+
+function viewUserMgmt(){
+  return `<div class="card">
+    <h2>员工账号与权限管理 <span class="tag">仅管理员可见 · 勾选即为开通</span></h2>
+    ${db.users.map(u=>`
+      <div class="user-row">
+        <div class="top">
+          <b>👤 ${esc(u.name)}</b>
+          ${isOwnerRow(u)
+            ? `<span class="role-badge r-admin">超级管理员 · 备份恢复</span>`
+            : `<span class="role-badge ${u.role==='admin'?'r-admin':'r-staff'}">${u.role==='admin'?'管理员（全部权限）':'普通员工'}</span>`}
+          ${u.id===session.id?`<span class="hint">（当前登录账号）</span>`:''}
+          <span style="margin-left:auto">
+            ${u.role!=='admin'?`<button class="btn sm gray" onclick="setRole('${u.id}','admin')">设为管理员</button>`:
+              (u.id!==session.id && !isOwnerRow(u))?`<button class="btn sm gray" onclick="setRole('${u.id}','staff')">设为员工</button>`:''}
+            ${(isSuper() && !isOwnerRow(u))?`<button class="btn sm gray" onclick="setOwner('${u.id}')">设为超级管理员</button>`:''}
+            <button class="btn sm gray" onclick="resetPass('${u.id}')">重置密码</button>
+            ${(u.id!==session.id && !isOwnerRow(u))?`<button class="btn sm red" onclick="delUser('${u.id}')">删除</button>`:''}
+          </span>
+        </div>
+        ${u.role!=='admin'?`
+        <div class="perm-grid" style="margin-top:8px">
+          ${PERMS.map(p=>`<label><input type="checkbox" ${u.perms.includes(p.id)?'checked':''} onchange="togglePerm('${u.id}','${p.id}',this.checked)"> ${p.name}</label>`).join('')}
+        </div>`:''}
+      </div>`).join('')}
+    <p class="hint">新员工通过登录页「注册」自行创建账号，默认开通：取货、入库、查看记录；管理员可在此随时调整。忘记密码可由管理员重置。
+    超级管理员（首个注册账号）额外拥有备份恢复 / 清空数据 / 转让权限，不可被删除或降为员工。</p>
+  </div>`;
+}
+function togglePerm(uidv, pid, on){
+  const u = db.users.find(u=>u.id===uidv); if(!u) return;
+  if(on && !u.perms.includes(pid)) u.perms.push(pid);
+  if(!on) u.perms = u.perms.filter(p=>p!==pid);
+  commitThen(()=>{ toast('权限已更新'); });
+}
+function setRole(uidv, role){
+  const u = db.users.find(u=>u.id===uidv); if(!u) return;
+  if(role==='staff' && isOwnerRow(u))
+    return toast('超级管理员不能降为员工，请先转让超级管理员', false);
+  if(role==='staff' && u.role==='admin' && db.users.filter(x=>x.role==='admin').length<=1)
+    return toast('至少保留一名管理员', false);
+  u.role = role; if(role==='admin') u.perms = PERMS.map(p=>p.id);
+  commitThen(()=>{ render(); toast('角色已更新'); });
+}
+function resetPass(uidv){
+  const u = db.users.find(u=>u.id===uidv); if(!u) return;
+  const np = prompt(`为「${u.name}」设置新密码：`);
+  if(!np) return;
+  u.pass = passHash(np); commitThen(()=>{ toast('密码已重置'); });
+}
+function delUser(uidv){
+  const u = db.users.find(x=>x.id===uidv); if(!u) return;
+  if(isOwnerRow(u)) return toast('超级管理员账号不能删除，请先转让', false);
+  if(u.role==='admin' && db.users.filter(x=>x.role==='admin').length<=1) return toast('至少保留一名管理员', false);
+  if(!confirm(`删除账号「${u.name}」？其历史记录仍保留。`)) return;
+  db.users = db.users.filter(x=>x.id!==uidv); commitThen(()=>{ render(); toast('已删除'); });
+}
+/* 转让超级管理员（仅当前超级管理员可操作） */
+function setOwner(uidv){
+  const u = db.users.find(x=>x.id===uidv); if(!u) return;
+  if(!isSuper()) return toast('仅超级管理员可转让', false);
+  if(isOwnerRow(u)) return toast('该账号已经是超级管理员', false);
+  if(!confirm(`把「${u.name}」设为超级管理员？\n你的账号将变为普通管理员，之后将看不到备份与清空数据功能。`)) return;
+  if(u.role!=='admin'){ u.role='admin'; u.perms = PERMS.map(p=>p.id); }
+  db.config.ownerId = u.id;
+  commitThen(()=>{ render(); toast('已转让超级管理员'); });
+}
+function exportAll(){
+  download(`wms备份_${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(db,null,2), 'application/json');
+}
+function importAll(input){
+  const f = input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try{
+      const d = JSON.parse(e.target.result);
+      if(!d.products || !d.inventory) throw 0;
+      if(!confirm('导入将覆盖当前全部数据（含账号），确认？')) return;
+      const orphanMsg = checkImportOrphans(d);
+      if(!d.users) d.users=[];
+      const keepOwner = db.config && db.config.ownerId;
+      const keepRev = Number.isSafeInteger(db.rev) ? db.rev : 0;
+      db = d; ensureConfig(db);
+      db.rev = keepRev;   // 备份里可能带旧 rev：重置为当前磁盘版本，由 save() 统一递增
+      if(keepOwner && db.users.some(u=>u.id===keepOwner)) db.config.ownerId = keepOwner;
+      commitThen(()=>{ session=null; localStorage.removeItem(AUTH_KEY); render(); toast('导入成功，请重新登录' + orphanMsg); });
+    }catch(_){ toast('文件格式不正确', false); }
+  };
+  r.readAsText(f);
+}
+function exportInventoryCSV(){
+  const head = ['SKU','SKC','产品名称','类型','货架','层','内/外','排','数量'];
+  const rows = db.inventory.filter(i=>i.qty>0).map(i=>{const p=prod(i.productId); const l=i.loc;
+    return [p?.code||'', p?.skc||'', p?.name||'', ptypeOf(p).name, `货架${cn(l.shelf)}`, `${cn(l.layer)}层`, l.side, `第${cn(l.row)}排`, i.qty];});
+  download(`库存表_${new Date().toISOString().slice(0,10)}.csv`, csv([head,...rows]));
+}
+function wipeAll(){
+  if(prompt('此操作不可恢复！输入「清空」以确认：') !== '清空') return;
+  /* 不直接删 DB_KEY：保留 rev 单调递增，其他标签页才不会拿旧版本覆盖「已清空」状态 */
+  const keepRev = Number.isSafeInteger(db.rev) ? db.rev : 0;
+  const fresh = { products:[], inventory:[], records:[], users:[], seq:1, rev:keepRev };
+  ensureConfig(fresh); db = fresh;
+  localStorage.removeItem(AUTH_KEY);
+  if(save()!==true){ db = load(); return toast('清空失败：数据已在其他标签页变更，请刷新后重试', false); }
+  session=null; render(); toast('已清空');
+}
+
+/* ================= 弹窗 ================= */
+function openModal(html){
+  document.getElementById('modal').innerHTML = html;
+  document.getElementById('mask').classList.add('show');
+}
+function closeModal(){ document.getElementById('mask').classList.remove('show'); }
+document.getElementById('mask').addEventListener('click', e=>{ if(e.target.id==='mask') closeModal(); });
+
+/* ================= 图片灯箱（预览原图 / 多图切换） ================= */
+let lbImgs = [], lbIdx = 0;
+function openLightbox(imgs, idx){
+  lbImgs = (imgs||[]).filter(Boolean);
+  if(!lbImgs.length) return;
+  lbIdx = Math.min(Math.max(idx||0, 0), lbImgs.length-1);
+  let mask = document.getElementById('lb-mask');
+  if(!mask){
+    mask = document.createElement('div');
+    mask.id = 'lb-mask'; mask.className = 'lb-mask';
+    mask.addEventListener('click', e=>{ if(e.target.id==='lb-mask') closeLightbox(); });
+    document.body.appendChild(mask);
+  }
+  mask.style.display = 'flex';
+  drawLightbox();
+}
+function drawLightbox(){
+  const mask = document.getElementById('lb-mask');
+  const many = lbImgs.length > 1;
+  mask.innerHTML = `
+    ${many?`<button class="lb-arrow prev" onclick="lbNav(-1)">‹</button>
+    <button class="lb-arrow next" onclick="lbNav(1)">›</button>`:''}
+    <div class="lb-inner">
+      <img src="${lbImgs[lbIdx]}" alt="预览大图">
+      <div class="lb-bar">
+        ${many?`<span>第 ${lbIdx+1} / ${lbImgs.length} 张</span>`:''}
+        <button onclick="closeLightbox()">关闭</button>
+      </div>
+    </div>`;
+}
+function lbNav(d){ lbIdx = (lbIdx + d + lbImgs.length) % lbImgs.length; drawLightbox(); }
+function closeLightbox(){
+  const mask = document.getElementById('lb-mask');
+  if(mask){ mask.style.display='none'; mask.innerHTML=''; }
+}
+document.addEventListener('keydown', e=>{
+  const mask = document.getElementById('lb-mask');
+  if(!mask || mask.style.display==='none') return;
+  if(e.key==='Escape') closeLightbox();
+  if(e.key==='ArrowLeft') lbNav(-1);
+  if(e.key==='ArrowRight') lbNav(1);
+});
+
+render();
+</script>
+</body>
+</html>
